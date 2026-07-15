@@ -7,7 +7,10 @@
       "Bash(npm --version)",
       "Read(//Users/facundoszafersztejn/.nvm/versions/**)",
       "Bash(command -v volta fnm asdf mise)",
-      "Bash(ls /usr/local/bin 2>/dev/null | grep -iE 'node|npm'; ls /Applications 2>/dev/null | head -30; find ~ -maxdepth 3 -name \"node\" -type f 2>/dev/null | head)"
+      "Bash(ls /usr/local/bin 2>/dev/null | grep -iE 'node|npm'; ls /Applications 2>/dev/null | head -30; find ~ -maxdepth 3 -name \"node\" -type f 2>/dev/null | head)",
+      "Bash(git rm *)",
+      "Bash(git add *)",
+      "Bash(git -c user.name=\"Facundo Szafersztejn\" -c user.email=\"facuszafer@gmail.com\" commit --amend --no-edit -q)"
     ]
   }
 }
