@@ -1,0 +1,234 @@
+/* ---------------------------------------------------------------------------
+   modal.css — Modal de crear/editar tarea e historial de interacciones.
+--------------------------------------------------------------------------- */
+
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 22, 40, 0.55); /* navy translúcido */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 640px;
+  padding: 20px 24px 24px;
+  box-shadow: 0 20px 50px rgba(10, 22, 40, 0.35);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--gray-900);
+}
+
+.modal-cerrar {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--gray-400);
+  padding: 4px 8px;
+}
+
+.modal-cerrar:hover {
+  color: var(--gray-700);
+}
+
+/* Grilla de campos: 2 columnas, los anchos ocupan las dos */
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gray-600);
+}
+
+.campo-ancho {
+  grid-column: 1 / -1;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+  color: var(--gray-800);
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+.modal-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.modal-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.espaciador {
+  flex: 1;
+}
+
+.btn-secundario {
+  background: #fff;
+  border: 1px solid var(--gray-300);
+  color: var(--gray-700);
+  border-radius: var(--radius);
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.btn-secundario:hover {
+  background: var(--gray-50);
+}
+
+.btn-borrar {
+  background: #fff;
+  border: 1px solid var(--red);
+  color: var(--red);
+  border-radius: var(--radius);
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.btn-borrar:hover {
+  background: var(--red-soft);
+}
+
+.confirmar-borrado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--gray-700);
+  flex-wrap: wrap;
+}
+
+/* --- Historial de interacciones ------------------------------------------ */
+
+.interacciones {
+  border-top: 1px solid var(--gray-200);
+  margin-top: 22px;
+  padding-top: 16px;
+}
+
+.interacciones h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gray-800);
+  margin-bottom: 10px;
+}
+
+.interaccion-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.interaccion-form select {
+  padding: 8px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+}
+
+.interaccion-form input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+}
+
+.interacciones-vacio {
+  color: var(--gray-400);
+  font-size: 13px;
+}
+
+.interaccion-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.interaccion-lista li {
+  border: 1px solid var(--gray-100);
+  border-left: 3px solid var(--cyan); /* highlight chico: cyan */
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  background: var(--gray-50);
+}
+
+.interaccion-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.interaccion-fecha {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--gray-400);
+}
+
+.interaccion-lista p {
+  font-size: 13px;
+  color: var(--gray-700);
+}
+
+/* Responsive: en pantallas chicas el modal ocupa todo y la grilla colapsa */
+@media (max-width: 640px) {
+  .modal-fondo {
+    padding: 12px 8px;
+  }
+
+  .modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .interaccion-form {
+    flex-wrap: wrap;
+  }
+}

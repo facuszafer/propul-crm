@@ -14,6 +14,7 @@ import Filtros from './components/Filtros.jsx';
 import VistaKanban from './components/VistaKanban.jsx';
 import VistaTabla from './components/VistaTabla.jsx';
 import VistaClientes from './components/VistaClientes.jsx';
+import TareaModal from './components/TareaModal.jsx';
 
 const SIGUIENTE_ESTADO = {
   'No iniciada': 'En curso',
@@ -26,6 +27,8 @@ export default function App() {
   const [vista, setVista] = useState('kanban'); // kanban | tabla | clientes
   const [filtros, setFiltros] = useState({ q: '', prioridad: '', responsable: '', accion: '' });
   const [error, setError] = useState(null);
+  // null = cerrado | 'nueva' = creando | objeto tarea = editando
+  const [modal, setModal] = useState(null);
 
   // Recarga tareas y stats juntas: cualquier cambio en una tarea
   // afecta también los contadores del header.
@@ -56,9 +59,14 @@ export default function App() {
     }
   }
 
-  // Se completa en la Etapa C con el modal de edición.
   function abrirTarea(tarea) {
-    console.log('Abrir tarea (modal en Etapa C):', tarea.empresa);
+    setModal(tarea);
+  }
+
+  // Al guardar o borrar desde el modal: cerrar y recargar todo.
+  async function alGuardar() {
+    setModal(null);
+    await cargar();
   }
 
   const filtradas = filtrarTareas(tareas, filtros);
@@ -85,6 +93,10 @@ export default function App() {
         </div>
 
         <Filtros tareas={tareas} filtros={filtros} onChange={setFiltros} />
+
+        <button className="btn-primario" onClick={() => setModal('nueva')}>
+          + Nueva tarea
+        </button>
       </div>
 
       <main className="main">
@@ -104,6 +116,15 @@ export default function App() {
           <VistaClientes tareas={filtradas} onAbrir={abrirTarea} />
         )}
       </main>
+
+      {modal && (
+        <TareaModal
+          tarea={modal === 'nueva' ? null : modal}
+          tareas={tareas}
+          onCerrar={() => setModal(null)}
+          onGuardado={alGuardar}
+        />
+      )}
     </>
   );
 }
