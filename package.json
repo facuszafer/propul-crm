@@ -1,0 +1,22 @@
+{
+  "name": "propul-crm",
+  "version": "1.0.0",
+  "description": "CRM interno de Propul — seguimiento comercial de clientes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,cyan \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "start": "node server/index.js",
+    "import": "node scripts/import-excel.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,14 @@
+# Dependencias
+node_modules/
+
+# Base de datos SQLite (el backup se hace copiando data/propul.db a mano)
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal
+
+# Builds del frontend
+client/dist/
+
+# Sistema
+.DS_Store

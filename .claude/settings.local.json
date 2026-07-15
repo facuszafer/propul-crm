@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(python3)",
+      "Bash(git init *)",
+      "Bash(npm --version)",
+      "Read(//Users/facundoszafersztejn/.nvm/versions/**)",
+      "Bash(command -v volta fnm asdf mise)",
+      "Bash(ls /usr/local/bin 2>/dev/null | grep -iE 'node|npm'; ls /Applications 2>/dev/null | head -30; find ~ -maxdepth 3 -name \"node\" -type f 2>/dev/null | head)"
+    ]
+  }
+}
