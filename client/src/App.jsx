@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { filtrarTareas } from './utils.js';
+import { exportarCSV, filtrarTareas } from './utils.js';
 import Header from './components/Header.jsx';
 import Filtros from './components/Filtros.jsx';
 import VistaKanban from './components/VistaKanban.jsx';
@@ -93,6 +93,14 @@ export default function App() {
         </div>
 
         <Filtros tareas={tareas} filtros={filtros} onChange={setFiltros} />
+
+        <button
+          className="btn-secundario"
+          onClick={() => exportarCSV(tareas)}
+          title="Descarga todas las tareas en CSV (separador ; para Excel)"
+        >
+          ⬇ CSV
+        </button>
 
         <button className="btn-primario" onClick={() => setModal('nueva')}>
           + Nueva tarea

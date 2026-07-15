@@ -13,7 +13,11 @@
       "Bash(git -c user.name=\"Facundo Szafersztejn\" -c user.email=\"facuszafer@gmail.com\" commit --amend --no-edit -q)",
       "Bash(curl -s -o /dev/null -w '%{http_code}' localhost:5173)",
       "Bash(curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/stats)",
-      "Bash(curl -s localhost:3001/api/tareas)"
+      "Bash(curl -s localhost:3001/api/tareas)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}\\\\n' localhost:5173)",
+      "Bash(curl -s -X POST localhost:3001/api/tareas -H 'Content-Type: application/json' -d '{\"empresa\":\"Zeta Test Vencida\",\"accion\":\"Llamar/Reunión\",\"prioridad\":\"P1\",\"responsable\":\"Facundo Szafersztejn\",\"estado\":\"En curso\",\"detalle\":\"Prueba de vencimiento\",\"fecha_vencimiento\":\"2026-07-10\"}')",
+      "Bash(python3 -c \"import json,sys; print\\('creada id', json.load\\(sys.stdin\\)['id']\\)\")",
+      "Bash(git -c 'user.name=Facundo Szafersztejn' -c user.email=facuszafer@gmail.com commit -q -m 'Etapa D: vencimientos, export CSV y README *)"
     ]
   }
 }

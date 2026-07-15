@@ -60,6 +60,15 @@
   box-shadow: var(--shadow-card-hover);
 }
 
+/* Tarea vencida: borde izquierdo rojo en tarjeta y fila */
+.card-vencida {
+  border-left: 3px solid var(--red);
+}
+
+.fila-vencida td:first-child {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
 .card-top {
   display: flex;
   justify-content: space-between;

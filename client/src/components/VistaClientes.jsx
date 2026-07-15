@@ -1,7 +1,7 @@
 // Vista Clientes: tarjetas agrupadas por empresa, con contador de
 // pendientes/total y las tareas adentro ordenadas por urgencia.
 // Las empresas con más urgencia (P1 pendientes) van primero.
-import { claseEstado, porUrgencia } from '../utils.js';
+import { claseEstado, estaVencida, fechaCorta, porUrgencia } from '../utils.js';
 
 export default function VistaClientes({ tareas, onAbrir }) {
   // Agrupamos las tareas (ya filtradas) por empresa.
@@ -37,6 +37,9 @@ export default function VistaClientes({ tareas, onAbrir }) {
                       {t.accion || 'Sin definir'}
                     </span>
                     <span className={`chip ${claseEstado(t.estado)}`}>{t.estado}</span>
+                    {estaVencida(t) && (
+                      <span className="chip chip-vencida">⚠ Vencida {fechaCorta(t.fecha_vencimiento)}</span>
+                    )}
                   </div>
                   {t.detalle && <div className="cliente-tarea-detalle">{t.detalle}</div>}
                 </div>

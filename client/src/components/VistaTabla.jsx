@@ -1,7 +1,7 @@
 // Tabla ordenable: click en un header ordena por esa columna,
 // segundo click invierte el orden.
 import { useState } from 'react';
-import { claseEstado } from '../utils.js';
+import { claseEstado, estaVencida, fechaCorta } from '../utils.js';
 
 const COLUMNAS = [
   { campo: 'empresa', label: 'Empresa' },
@@ -10,6 +10,7 @@ const COLUMNAS = [
   { campo: 'responsable', label: 'Responsable' },
   { campo: 'partner', label: 'Partner' },
   { campo: 'estado', label: 'Estado' },
+  { campo: 'fecha_vencimiento', label: 'Vence' },
   { campo: 'detalle', label: 'Detalle' },
 ];
 
@@ -50,7 +51,7 @@ export default function VistaTabla({ tareas, onAbrir }) {
         </thead>
         <tbody>
           {ordenadas.map((t) => (
-            <tr key={t.id} onClick={() => onAbrir(t)}>
+            <tr key={t.id} className={estaVencida(t) ? 'fila-vencida' : ''} onClick={() => onAbrir(t)}>
               <td className="td-empresa">{t.empresa}</td>
               <td>
                 <span className={`tag-accion ${t.accion ? '' : 'sin-definir'}`}>
@@ -64,6 +65,13 @@ export default function VistaTabla({ tareas, onAbrir }) {
               <td>{t.partner || '—'}</td>
               <td>
                 <span className={`chip ${claseEstado(t.estado)}`}>{t.estado}</span>
+              </td>
+              <td>
+                {estaVencida(t) ? (
+                  <span className="chip chip-vencida">⚠ {fechaCorta(t.fecha_vencimiento)}</span>
+                ) : (
+                  t.fecha_vencimiento ? fechaCorta(t.fecha_vencimiento) : '—'
+                )}
               </td>
               <td className="td-detalle">{t.detalle || ''}</td>
             </tr>

@@ -14,18 +14,33 @@ export function estaVencida(tarea) {
   return tarea.fecha_vencimiento < hoy;
 }
 
-// Comparador de urgencia: vencidas primero, después por prioridad,
-// después por empresa (alfabético, para que el orden sea estable y predecible).
+// Comparador de urgencia: por prioridad (P1 → P3) y, dentro de cada
+// prioridad, las vencidas primero. Desempata por fecha de vencimiento
+// más próxima y después por empresa, para que el orden sea estable.
 export function porUrgencia(a, b) {
-  const vencA = estaVencida(a) ? 0 : 1;
-  const vencB = estaVencida(b) ? 0 : 1;
-  if (vencA !== vencB) return vencA - vencB;
-
   const pa = RANGO_PRIORIDAD[a.prioridad] ?? 3;
   const pb = RANGO_PRIORIDAD[b.prioridad] ?? 3;
   if (pa !== pb) return pa - pb;
 
+  const vencA = estaVencida(a) ? 0 : 1;
+  const vencB = estaVencida(b) ? 0 : 1;
+  if (vencA !== vencB) return vencA - vencB;
+
+  if (a.fecha_vencimiento !== b.fecha_vencimiento) {
+    // Las que tienen fecha van antes que las que no; entre fechas, la más próxima primero.
+    if (!a.fecha_vencimiento) return 1;
+    if (!b.fecha_vencimiento) return -1;
+    return a.fecha_vencimiento.localeCompare(b.fecha_vencimiento);
+  }
+
   return a.empresa.localeCompare(b.empresa);
+}
+
+// "2026-07-20" → "20/07" (para chips compactos en tarjetas y filas).
+export function fechaCorta(iso) {
+  if (!iso) return '';
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
 }
 
 // Clase CSS del chip de estado ("En curso" → "chip-en-curso").
@@ -50,6 +65,32 @@ export function filtrarTareas(tareas, filtros) {
     }
     return true;
   });
+}
+
+// Exporta todas las tareas a CSV y dispara la descarga.
+// Separador ';' y BOM UTF-8 para que el Excel argentino (config regional
+// es-AR usa coma decimal) lo abra bien y con acentos correctos.
+export function exportarCSV(tareas) {
+  const columnas = [
+    'id', 'empresa', 'accion', 'prioridad', 'responsable', 'partner',
+    'estado', 'detalle', 'fecha_vencimiento', 'created_at', 'updated_at',
+  ];
+
+  // Escapado CSV estándar: comillas dobles alrededor, comillas internas duplicadas.
+  const celda = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+
+  const filas = [
+    columnas.join(';'),
+    ...tareas.map((t) => columnas.map((c) => celda(t[c])).join(';')),
+  ];
+
+  const blob = new Blob(['\uFEFF' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `propul-tareas-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // Valores únicos (no vacíos) de un campo, ordenados — para armar los selects

@@ -215,6 +215,10 @@ textarea {
 .chip-p2 { background: var(--orange-soft); color: var(--orange); }
 .chip-p3 { background: var(--gray-100); color: var(--gray-500); }
 
+/* Vencimientos: rojo solo para alerta real; "vence pronto" va neutro */
+.chip-vencida { background: var(--red-soft); color: var(--red); }
+.chip-vence   { background: var(--gray-100); color: var(--gray-500); }
+
 .chip-no-iniciada { background: var(--gray-100); color: var(--gray-600); }
 .chip-en-curso    { background: var(--blue-soft); color: var(--blue); }
 .chip-completada  { background: var(--green-soft); color: var(--green); }
