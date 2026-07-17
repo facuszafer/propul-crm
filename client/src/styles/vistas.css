@@ -216,6 +216,12 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.cliente-card:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .cliente-header {
@@ -254,15 +260,10 @@
 .cliente-tarea {
   padding: 10px 14px;
   border-bottom: 1px solid var(--gray-100);
-  cursor: pointer;
 }
 
 .cliente-tarea:last-child {
   border-bottom: none;
-}
-
-.cliente-tarea:hover {
-  background: var(--gray-50);
 }
 
 .cliente-tarea-meta {

@@ -1,9 +1,11 @@
 // Vista Clientes: tarjetas agrupadas por empresa, con contador de
 // pendientes/total y las tareas adentro ordenadas por urgencia.
 // Las empresas con más urgencia (P1 pendientes) van primero.
+// Click en la tarjeta abre el drawer de detalle del cliente (no el modal
+// de tarea): el detalle de cada tarea puntual se abre desde ahí.
 import { claseEstado, estaVencida, fechaCorta, porUrgencia } from '../utils.js';
 
-export default function VistaClientes({ tareas, onAbrir }) {
+export default function VistaClientes({ tareas, onAbrirCliente }) {
   // Agrupamos las tareas (ya filtradas) por empresa.
   const grupos = new Map();
   for (const t of tareas) {
@@ -21,7 +23,7 @@ export default function VistaClientes({ tareas, onAbrir }) {
       {clientes.map(({ empresa, lista }) => {
         const pendientes = lista.filter((t) => t.estado !== 'Completada').length;
         return (
-          <div className="cliente-card" key={empresa}>
+          <div className="cliente-card" key={empresa} onClick={() => onAbrirCliente(empresa)}>
             <div className="cliente-header">
               <span className="cliente-nombre">{empresa}</span>
               <span className="cliente-contador">
@@ -30,7 +32,7 @@ export default function VistaClientes({ tareas, onAbrir }) {
             </div>
             <div className="cliente-tareas">
               {lista.map((t) => (
-                <div className="cliente-tarea" key={t.id} onClick={() => onAbrir(t)}>
+                <div className="cliente-tarea" key={t.id}>
                   <div className="cliente-tarea-meta">
                     <span className={`chip chip-${t.prioridad.toLowerCase()}`}>{t.prioridad}</span>
                     <span className={`tag-accion ${t.accion ? '' : 'sin-definir'}`}>

@@ -1,0 +1,185 @@
+/* ---------------------------------------------------------------------------
+   drawer.css — Panel lateral de detalle de cliente.
+   Mismo patrón de overlay que modal.css (fondo oscuro + click-fuera cierra),
+   pero el panel se desliza desde la derecha en vez de estar centrado.
+--------------------------------------------------------------------------- */
+
+.drawer-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 22, 40, 0.55); /* navy translúcido, igual que el modal */
+  z-index: 110;
+  animation: drawer-fondo-in 0.15s ease-out;
+}
+
+@keyframes drawer-fondo-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 100%;
+  background: #fff;
+  box-shadow: -8px 0 30px rgba(10, 22, 40, 0.3);
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in 0.2s ease-out;
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--gray-200);
+  flex-shrink: 0;
+}
+
+.drawer-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-header-top h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--gray-900);
+}
+
+.drawer-stats {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gray-500);
+  margin-top: 6px;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px 24px;
+}
+
+.drawer-seccion + .drawer-seccion {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--gray-200);
+}
+
+.drawer-seccion h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gray-800);
+  margin-bottom: 10px;
+}
+
+.drawer-seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.drawer-seccion-header h3 {
+  margin-bottom: 0;
+}
+
+.btn-nueva-interaccion {
+  font-size: 12.5px;
+  padding: 6px 12px;
+}
+
+.btn-nueva-interaccion:disabled {
+  color: var(--gray-400);
+  border-color: var(--gray-200);
+  cursor: not-allowed;
+}
+
+/* Lista de tareas del cliente: reusa .cliente-tarea (misma tipografía y
+   chips que la vista Clientes) con bordes propios para que se vea como
+   lista dentro del drawer en lugar de fila de tarjeta. */
+.drawer-tareas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-tarea {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.drawer-tarea:hover {
+  background: var(--gray-50);
+}
+
+.drawer-tarea-detalle {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+.drawer-nueva-interaccion {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-nueva-interaccion select {
+  padding: 8px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.drawer-nueva-interaccion .modal-acciones {
+  margin-top: 2px;
+}
+
+.drawer-historial {
+  max-height: none;
+}
+
+.drawer-historial-tarea {
+  display: block;
+  border: none;
+  background: transparent;
+  color: var(--gray-500);
+  font-size: 11.5px;
+  font-family: var(--font-display);
+  padding: 4px 0 0;
+  text-align: left;
+}
+
+.drawer-historial-tarea:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+/* --- Responsive: mobile ocupa el ancho completo ---------------------------- */
+
+@media (max-width: 640px) {
+  .drawer {
+    width: 100%;
+  }
+}

@@ -16,6 +16,7 @@ import VistaKanban from './components/VistaKanban.jsx';
 import VistaTabla from './components/VistaTabla.jsx';
 import VistaClientes from './components/VistaClientes.jsx';
 import TareaModal from './components/TareaModal.jsx';
+import ClienteDrawer from './components/ClienteDrawer.jsx';
 
 const SIGUIENTE_ESTADO = {
   'No iniciada': 'En curso',
@@ -30,6 +31,8 @@ export default function App() {
   const [error, setError] = useState(null);
   // null = cerrado | 'nueva' = creando | objeto tarea = editando
   const [modal, setModal] = useState(null);
+  // null = cerrado | string con el nombre de la empresa = drawer abierto
+  const [clienteDrawer, setClienteDrawer] = useState(null);
   const [offline, setOffline] = useState(!navigator.onLine);
 
   // PWA: al perder conexión se avisa que los datos vienen del caché
@@ -75,6 +78,18 @@ export default function App() {
   }
 
   function abrirTarea(tarea) {
+    setModal(tarea);
+  }
+
+  // Abre el detalle de un cliente desde la vista Clientes.
+  function abrirCliente(empresa) {
+    setClienteDrawer(empresa);
+  }
+
+  // Abrir una tarea puntual desde el drawer: se cierra el drawer y se
+  // abre el modal de edición normal encima.
+  function abrirTareaDesdeDrawer(tarea) {
+    setClienteDrawer(null);
     setModal(tarea);
   }
 
@@ -144,7 +159,7 @@ export default function App() {
           <VistaTabla tareas={filtradas} onAbrir={abrirTarea} />
         )}
         {vista === 'clientes' && (
-          <VistaClientes tareas={filtradas} onAbrir={abrirTarea} />
+          <VistaClientes tareas={filtradas} onAbrirCliente={abrirCliente} />
         )}
       </main>
 
@@ -154,6 +169,15 @@ export default function App() {
           tareas={tareas}
           onCerrar={() => setModal(null)}
           onGuardado={alGuardar}
+        />
+      )}
+
+      {clienteDrawer && (
+        <ClienteDrawer
+          empresa={clienteDrawer}
+          tareas={tareas}
+          onCerrar={() => setClienteDrawer(null)}
+          onAbrirTarea={abrirTareaDesdeDrawer}
         />
       )}
 

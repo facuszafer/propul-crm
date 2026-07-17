@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/vistas.css';
 import './styles/dashboard.css';
 import './styles/modal.css';
+import './styles/drawer.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
