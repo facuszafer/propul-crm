@@ -31,4 +31,5 @@ export const api = {
   // Agregados
   getStats: () => request('/api/stats'),
   getClientes: () => request('/api/clientes'),
+  getDashboard: () => request('/api/dashboard'),
 };

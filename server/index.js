@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import tareasRouter from './routes/tareas.js';
 import clientesRouter from './routes/clientes.js';
 import statsRouter from './routes/stats.js';
+import dashboardRouter from './routes/dashboard.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use('/api/tareas', tareasRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/stats', statsRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 // En producción Express también sirve el frontend compilado (client/dist).
 // En desarrollo esa carpeta puede no existir: el frontend lo sirve Vite

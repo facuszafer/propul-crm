@@ -5,6 +5,7 @@ import App from './App.jsx';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/vistas.css';
+import './styles/dashboard.css';
 import './styles/modal.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

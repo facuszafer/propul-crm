@@ -93,6 +93,21 @@ export function exportarCSV(tareas) {
   URL.revokeObjectURL(url);
 }
 
+// "hace 5 min" / "hace 3 h" / "hace 2 d" a partir de un datetime de SQLite
+// ("YYYY-MM-DD HH:MM:SS", UTC) — usado en el feed de actividad reciente.
+export function haceTiempo(fecha) {
+  const d = new Date(fecha.includes('T') ? fecha : fecha.replace(' ', 'T') + 'Z');
+  const minutos = Math.floor(Math.max(0, Date.now() - d.getTime()) / 60000);
+  if (minutos < 1) return 'recién';
+  if (minutos < 60) return `hace ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return `hace ${horas} h`;
+  const dias = Math.floor(horas / 24);
+  if (dias < 30) return `hace ${dias} d`;
+  const meses = Math.floor(dias / 30);
+  return `hace ${meses} mes${meses > 1 ? 'es' : ''}`;
+}
+
 // Valores únicos (no vacíos) de un campo, ordenados — para armar los selects
 // de filtros y los datalists del modal.
 export function valoresUnicos(tareas, campo) {

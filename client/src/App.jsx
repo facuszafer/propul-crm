@@ -11,6 +11,7 @@ import { api } from './api.js';
 import { exportarCSV, filtrarTareas } from './utils.js';
 import Header from './components/Header.jsx';
 import Filtros from './components/Filtros.jsx';
+import VistaDashboard from './components/VistaDashboard.jsx';
 import VistaKanban from './components/VistaKanban.jsx';
 import VistaTabla from './components/VistaTabla.jsx';
 import VistaClientes from './components/VistaClientes.jsx';
@@ -24,7 +25,7 @@ const SIGUIENTE_ESTADO = {
 export default function App() {
   const [tareas, setTareas] = useState([]);
   const [stats, setStats] = useState({});
-  const [vista, setVista] = useState('kanban'); // kanban | tabla | clientes
+  const [vista, setVista] = useState('dashboard'); // dashboard | kanban | tabla | clientes
   const [filtros, setFiltros] = useState({ q: '', prioridad: '', responsable: '', accion: '' });
   const [error, setError] = useState(null);
   // null = cerrado | 'nueva' = creando | objeto tarea = editando
@@ -96,6 +97,7 @@ export default function App() {
       <div className="toolbar">
         <div className="toggle-vistas">
           {[
+            ['dashboard', 'Dashboard'],
             ['kanban', 'Tablero'],
             ['tabla', 'Tabla'],
             ['clientes', 'Clientes'],
@@ -128,10 +130,13 @@ export default function App() {
       <main className="main">
         {error && <p className="sin-resultados">⚠️ {error}</p>}
 
-        {!error && filtradas.length === 0 && tareas.length > 0 && (
+        {!error && vista !== 'dashboard' && filtradas.length === 0 && tareas.length > 0 && (
           <p className="sin-resultados">Ninguna tarea coincide con los filtros.</p>
         )}
 
+        {vista === 'dashboard' && (
+          <VistaDashboard onAbrir={abrirTarea} onVerTodas={() => setVista('tabla')} />
+        )}
         {vista === 'kanban' && (
           <VistaKanban tareas={filtradas} onAbrir={abrirTarea} onAvanzar={avanzarEstado} />
         )}
@@ -155,6 +160,7 @@ export default function App() {
       {/* Navbar inferior fija, solo visible en mobile (<768px) */}
       <nav className="navbar-mobile">
         {[
+          ['dashboard', 'Dashboard', ICONO_DASHBOARD],
           ['kanban', 'Tablero', ICONO_TABLERO],
           ['tabla', 'Tabla', ICONO_TABLA],
           ['clientes', 'Clientes', ICONO_CLIENTES],
@@ -175,6 +181,15 @@ export default function App() {
 }
 
 // Íconos de la navbar mobile (inline para no sumar dependencias).
+const ICONO_DASHBOARD = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <rect x="3" y="3" width="8" height="8" rx="1.5" />
+    <rect x="13" y="3" width="8" height="5" rx="1.5" />
+    <rect x="13" y="10" width="8" height="11" rx="1.5" />
+    <rect x="3" y="13" width="8" height="8" rx="1.5" />
+  </svg>
+);
+
 const ICONO_TABLERO = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <rect x="3" y="3" width="7" height="14" rx="1.5" />
