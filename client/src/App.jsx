@@ -29,6 +29,20 @@ export default function App() {
   const [error, setError] = useState(null);
   // null = cerrado | 'nueva' = creando | objeto tarea = editando
   const [modal, setModal] = useState(null);
+  const [offline, setOffline] = useState(!navigator.onLine);
+
+  // PWA: al perder conexión se avisa que los datos vienen del caché
+  // del service worker; el banner se va solo cuando vuelve la red.
+  useEffect(() => {
+    const marcarOffline = () => setOffline(true);
+    const marcarOnline = () => setOffline(false);
+    window.addEventListener('offline', marcarOffline);
+    window.addEventListener('online', marcarOnline);
+    return () => {
+      window.removeEventListener('offline', marcarOffline);
+      window.removeEventListener('online', marcarOnline);
+    };
+  }, []);
 
   // Recarga tareas y stats juntas: cualquier cambio en una tarea
   // afecta también los contadores del header.
@@ -73,6 +87,10 @@ export default function App() {
 
   return (
     <>
+      {offline && (
+        <div className="banner-offline">Sin conexión — mostrando datos en caché</div>
+      )}
+
       <Header stats={stats} />
 
       <div className="toolbar">
@@ -133,6 +151,51 @@ export default function App() {
           onGuardado={alGuardar}
         />
       )}
+
+      {/* Navbar inferior fija, solo visible en mobile (<768px) */}
+      <nav className="navbar-mobile">
+        {[
+          ['kanban', 'Tablero', ICONO_TABLERO],
+          ['tabla', 'Tabla', ICONO_TABLA],
+          ['clientes', 'Clientes', ICONO_CLIENTES],
+        ].map(([id, label, icono]) => (
+          <button
+            key={id}
+            className={vista === id ? 'activa' : ''}
+            onClick={() => setVista(id)}
+            aria-label={label}
+          >
+            {icono}
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </>
   );
 }
+
+// Íconos de la navbar mobile (inline para no sumar dependencias).
+const ICONO_TABLERO = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <rect x="3" y="3" width="7" height="14" rx="1.5" />
+    <rect x="14" y="3" width="7" height="9" rx="1.5" />
+  </svg>
+);
+
+const ICONO_TABLA = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <rect x="3" y="4" width="18" height="16" rx="1.5" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+    <line x1="3" y1="15" x2="21" y2="15" />
+    <line x1="10" y1="10" x2="10" y2="20" />
+  </svg>
+);
+
+const ICONO_CLIENTES = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+    <circle cx="17" cy="9" r="2.5" />
+    <path d="M17 14.5c2.5 0.4 4 2.4 4 5" />
+  </svg>
+);

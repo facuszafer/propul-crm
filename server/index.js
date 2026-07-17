@@ -6,6 +6,9 @@
 // ---------------------------------------------------------------------------
 
 import express from 'express';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import tareasRouter from './routes/tareas.js';
 import clientesRouter from './routes/clientes.js';
 import statsRouter from './routes/stats.js';
@@ -18,6 +21,19 @@ app.use(express.json());
 app.use('/api/tareas', tareasRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/stats', statsRouter);
+
+// En producción Express también sirve el frontend compilado (client/dist).
+// En desarrollo esa carpeta puede no existir: el frontend lo sirve Vite
+// (puerto 5173) y proxea /api hacia acá.
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist');
+if (fs.existsSync(DIST)) {
+  app.use(express.static(DIST));
+  // Fallback SPA: cualquier GET que no sea /api ni un archivo devuelve index.html.
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(DIST, 'index.html'));
+  });
+}
 
 // Cualquier error no manejado en una ruta cae acá y devuelve JSON,
 // para que el frontend siempre reciba una respuesta parseable.

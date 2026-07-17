@@ -53,6 +53,31 @@ Levanta la API (puerto **3001**) y el frontend (puerto **5173**) juntos. Abrir *
 - **Export CSV** (botón *⬇ CSV*): descarga todas las tareas con separador `;` y BOM UTF-8, listo para abrir en Excel argentino.
 - **Responsive**: desde el celular el kanban colapsa a una columna y la tabla scrollea horizontal.
 
+## Producción / Deploy
+
+En producción Express sirve también el frontend compilado, todo en un solo puerto:
+
+```bash
+npm run build   # compila el frontend (client/dist, incluye el service worker PWA)
+npm start       # sirve app + API en el puerto 3001 (o $PORT)
+```
+
+Variables de entorno:
+
+- `PORT` — puerto del server (default 3001). Railway/Render la setean solos.
+- `DATA_DIR` — carpeta donde vive `propul.db`. En un hosting con filesystem
+  efímero apuntarla al disco persistente (ej: `/data`), si no **la base se
+  borra en cada deploy**.
+
+Pasos en Railway (igual de simple en Render):
+
+1. Subir el repo a GitHub y crear un proyecto desde ese repo — detecta Node
+   y corre `npm install && npm run build && npm start` solo.
+2. Agregar un **Volume** montado en `/data` y setear `DATA_DIR=/data`.
+3. Subir la base actual una vez (o correr `npm run import` contra el volumen).
+4. Generar el dominio público (Settings → Networking). Esa URL `https://…`
+   es la que se abre en el teléfono para instalar la PWA.
+
 ## Backup de la base de datos
 
 Toda la información vive en **un solo archivo**: `data/propul.db`. Para hacer backup:

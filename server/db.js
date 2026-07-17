@@ -12,8 +12,10 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Ruta absoluta a data/propul.db, independiente de desde dónde se ejecute.
+// En producción DATA_DIR apunta al disco persistente del hosting (ej: /data
+// en Railway/Render); sin la variable, usa data/ del repo como siempre.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'propul.db');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
