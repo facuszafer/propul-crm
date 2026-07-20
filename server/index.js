@@ -13,6 +13,8 @@ import tareasRouter from './routes/tareas.js';
 import clientesRouter from './routes/clientes.js';
 import statsRouter from './routes/stats.js';
 import dashboardRouter from './routes/dashboard.js';
+import archivosRouter from './routes/archivos.js';
+import linksRouter from './routes/links.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -20,6 +22,8 @@ const PORT = process.env.PORT || 3001;
 app.use(express.json());
 
 app.use('/api/tareas', tareasRouter);
+app.use('/api/clientes/:empresa/archivos', archivosRouter);
+app.use('/api/clientes/:empresa/links', linksRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/dashboard', dashboardRouter);

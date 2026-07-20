@@ -79,10 +79,36 @@ db.exec(`
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
+  -- Archivos adjuntos por cliente (fotos, videos, PDFs, documentos).
+  -- Igual que "contactos", referenciamos al cliente por nombre de empresa,
+  -- no por FK: acá tampoco existe una tabla "clientes".
+  CREATE TABLE IF NOT EXISTS cliente_archivos (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    empresa         TEXT NOT NULL,
+    nombre_archivo  TEXT NOT NULL,
+    tipo            TEXT NOT NULL,     -- image | video | pdf | document
+    mime_type       TEXT,
+    tamanio         INTEGER,           -- bytes
+    datos           BLOB NOT NULL,     -- archivo en base64
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- Links rápidos por cliente (propuestas en Drive, WhatsApp, mail, etc).
+  CREATE TABLE IF NOT EXISTS cliente_links (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    empresa     TEXT NOT NULL,
+    etiqueta    TEXT NOT NULL,
+    url         TEXT NOT NULL,
+    tipo        TEXT,                  -- whatsapp | mail | drive | web | otro
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
   -- Índices para las consultas más comunes (filtros y agrupación por cliente).
   CREATE INDEX IF NOT EXISTS idx_tareas_empresa ON tareas(empresa);
   CREATE INDEX IF NOT EXISTS idx_tareas_estado  ON tareas(estado);
   CREATE INDEX IF NOT EXISTS idx_interacciones_tarea ON interacciones(tarea_id);
+  CREATE INDEX IF NOT EXISTS idx_cliente_archivos_empresa ON cliente_archivos(empresa);
+  CREATE INDEX IF NOT EXISTS idx_cliente_links_empresa ON cliente_links(empresa);
 `);
 
 export default db;

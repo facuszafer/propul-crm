@@ -32,4 +32,38 @@ export const api = {
   getStats: () => request('/api/stats'),
   getClientes: () => request('/api/clientes'),
   getDashboard: () => request('/api/dashboard'),
+
+  // Archivos adjuntos de un cliente
+  getArchivos: (empresa) => request(`/api/clientes/${encodeURIComponent(empresa)}/archivos`),
+  archivoUrl: (empresa, id) => `/api/clientes/${encodeURIComponent(empresa)}/archivos/${id}`,
+  borrarArchivo: (empresa, id) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/archivos/${id}`, { method: 'DELETE' }),
+  // XHR en vez de fetch: es la única forma estándar de reportar progreso de subida.
+  subirArchivo: (empresa, file, onProgress) =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/clientes/${encodeURIComponent(empresa)}/archivos`);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch { /* respuesta vacía o no-JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+        else reject(new Error(data.error || `Error ${xhr.status}`));
+      };
+      xhr.onerror = () => reject(new Error('Error de red al subir el archivo.'));
+      const formData = new FormData();
+      formData.append('archivo', file);
+      xhr.send(formData);
+    }),
+
+  // Links rápidos de un cliente
+  getLinks: (empresa) => request(`/api/clientes/${encodeURIComponent(empresa)}/links`),
+  crearLink: (empresa, datos) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/links`, { method: 'POST', body: JSON.stringify(datos) }),
+  editarLink: (empresa, id, datos) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/links/${id}`, { method: 'PUT', body: JSON.stringify(datos) }),
+  borrarLink: (empresa, id) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/links/${id}`, { method: 'DELETE' }),
 };

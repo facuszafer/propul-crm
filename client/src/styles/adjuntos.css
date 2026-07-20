@@ -1,0 +1,398 @@
+/* ---------------------------------------------------------------------------
+   adjuntos.css — Acordeón "Archivos" + "Links" dentro de la card de cliente
+   (vista Clientes). Ver ClienteAdjuntos.jsx.
+--------------------------------------------------------------------------- */
+
+.cliente-adjuntos {
+  border-top: 1px solid var(--gray-200);
+  cursor: default;
+}
+
+.acordeon-seccion + .acordeon-seccion {
+  border-top: 1px solid var(--gray-200);
+}
+
+.acordeon-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--gray-100);
+  border: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-700);
+  cursor: pointer;
+  text-align: left;
+}
+
+.acordeon-header:hover {
+  background: var(--gray-200);
+}
+
+.acordeon-chevron {
+  font-size: 11px;
+  color: var(--gray-500);
+  transition: transform 0.2s;
+}
+
+.acordeon-chevron.abierto {
+  transform: rotate(180deg);
+}
+
+.acordeon-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.2s ease;
+  background: var(--gray-50);
+}
+
+.acordeon-body.abierto {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.acordeon-body-inner {
+  padding: 12px 14px;
+}
+
+.adjuntos-error {
+  color: var(--red);
+  font-size: 12.5px;
+  margin: 0 0 10px;
+}
+
+/* --- Archivos: grid de thumbnails --------------------------------------- */
+
+.archivos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .archivos-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.archivo-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.archivo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archivo-thumb-video,
+.archivo-thumb-doc {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  text-align: center;
+}
+
+.archivo-thumb-video {
+  background: var(--gray-800);
+}
+
+.archivo-thumb-doc {
+  background: var(--gray-100);
+}
+
+.archivo-thumb-nombre {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--gray-200);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.archivo-thumb-doc .archivo-thumb-nombre {
+  color: var(--gray-700);
+}
+
+.archivo-thumb-peso {
+  font-size: 10px;
+  color: var(--gray-500);
+}
+
+.archivo-thumb-borrar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(10, 22, 40, 0.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .archivo-thumb-borrar {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .archivo-thumb:hover .archivo-thumb-borrar {
+    opacity: 1;
+  }
+}
+
+.archivo-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.archivo-upload-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archivo-upload-btn:hover {
+  background: var(--blue-light);
+}
+
+.archivo-upload-btn:disabled {
+  opacity: 0.6;
+}
+
+.archivo-upload-progreso {
+  width: 100%;
+  height: 4px;
+  background: var(--gray-200);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.archivo-upload-barra {
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.15s;
+}
+
+/* --- Lightbox ------------------------------------------------------------ */
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 22, 40, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 24px;
+}
+
+.lightbox-overlay img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius);
+}
+
+.lightbox-cerrar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-cerrar:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* --- Links ----------------------------------------------------------------- */
+
+.links-lista {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.link-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.link-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.link-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.link-etiqueta {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gray-900);
+}
+
+.link-url {
+  font-size: 12px;
+  color: var(--gray-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-acciones {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.link-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border: none;
+  background: transparent;
+  color: var(--gray-500);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.link-btn:hover {
+  background: var(--gray-100);
+  color: var(--gray-700);
+}
+
+.link-btn-borrar:hover {
+  color: var(--red);
+}
+
+.link-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.link-tooltip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* --- Formulario de nuevo/editar link ---------------------------------- */
+
+.link-form-abrir {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius-sm);
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 8px;
+}
+
+.link-form-abrir:hover {
+  background: var(--gray-100);
+}
+
+.link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.link-form input,
+.link-form select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 7px 9px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--gray-900);
+}
+
+.link-form-ayuda {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--gray-500);
+}
+
+.link-form-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}

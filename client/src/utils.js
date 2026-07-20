@@ -115,3 +115,23 @@ export function valoresUnicos(tareas, campo) {
     a.localeCompare(b)
   );
 }
+
+// Bytes a texto legible ("245 KB", "1.3 MB") — usado en las tarjetas de archivos.
+export function formatBytes(bytes) {
+  if (!bytes && bytes !== 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Detecta el tipo de link a partir de la URL pegada por el usuario, para
+// autocompletar el select del formulario de "Links rápidos".
+export function detectarTipoUrl(url) {
+  const u = (url || '').trim().toLowerCase();
+  if (!u) return null;
+  if (u.startsWith('mailto:')) return 'mail';
+  if (u.includes('wa.me') || u.includes('api.whatsapp.com')) return 'whatsapp';
+  if (u.includes('drive.google.com') || u.includes('docs.google.com')) return 'drive';
+  if (/^https?:\/\//.test(u)) return 'web';
+  return null;
+}

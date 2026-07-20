@@ -1,0 +1,87 @@
+// ---------------------------------------------------------------------------
+// routes/archivos.js — Archivos adjuntos por cliente (fotos, videos, PDFs,
+// documentos). Se guardan como base64 en SQLite (columna BLOB), sin tocar
+// disco, vía multer con memoryStorage.
+//
+// Endpoints (montado en /api/clientes/:empresa/archivos):
+//   POST   /                 → subir archivo (multipart/form-data, campo "archivo")
+//   GET    /                 → listar archivos del cliente (sin el campo "datos")
+//   GET    /:id               → descargar/previsualizar el archivo completo
+//   DELETE /:id               → eliminar archivo
+// ---------------------------------------------------------------------------
+
+import { Router } from 'express';
+import multer from 'multer';
+import db from '../db.js';
+
+const router = Router({ mergeParams: true });
+
+const LIMITE_BYTES = 20 * 1024 * 1024; // 20MB
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: LIMITE_BYTES } });
+
+// Deduce el "tipo" simplificado (image | video | pdf | document) a partir
+// del mime type, para poder elegir el ícono/preview correcto en el frontend
+// sin tener que parsear el mime ahí.
+function inferirTipo(mimeType) {
+  if (!mimeType) return 'document';
+  if (mimeType.startsWith('image/')) return 'image';
+  if (mimeType.startsWith('video/')) return 'video';
+  if (mimeType === 'application/pdf') return 'pdf';
+  return 'document';
+}
+
+// Columnas de listado: todo menos "datos", para no mandar los archivos
+// completos en una respuesta de listado.
+const COLUMNAS_LISTADO = 'id, empresa, nombre_archivo, tipo, mime_type, tamanio, created_at';
+
+router.get('/', (req, res) => {
+  const archivos = db.prepare(`
+    SELECT ${COLUMNAS_LISTADO} FROM cliente_archivos WHERE empresa = ? ORDER BY created_at DESC
+  `).all(req.params.empresa);
+  res.json(archivos);
+});
+
+router.post('/', (req, res) => {
+  upload.single('archivo')(req, res, (err) => {
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'El archivo supera el límite de 20MB.' });
+    }
+    if (err) return res.status(400).json({ error: err.message });
+
+    if (!req.file) return res.status(400).json({ error: 'No se recibió ningún archivo.' });
+
+    const empresa = req.params.empresa;
+    const tipo = inferirTipo(req.file.mimetype);
+    const datos = req.file.buffer.toString('base64');
+
+    const info = db.prepare(`
+      INSERT INTO cliente_archivos (empresa, nombre_archivo, tipo, mime_type, tamanio, datos)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(empresa, req.file.originalname, tipo, req.file.mimetype, req.file.size, datos);
+
+    const archivo = db.prepare(`SELECT ${COLUMNAS_LISTADO} FROM cliente_archivos WHERE id = ?`).get(info.lastInsertRowid);
+    res.status(201).json(archivo);
+  });
+});
+
+router.get('/:id', (req, res) => {
+  const archivo = db.prepare(`
+    SELECT * FROM cliente_archivos WHERE id = ? AND empresa = ?
+  `).get(req.params.id, req.params.empresa);
+  if (!archivo) return res.status(404).json({ error: 'Archivo no encontrado.' });
+
+  const buffer = Buffer.from(archivo.datos, 'base64');
+  res.set('Content-Type', archivo.mime_type || 'application/octet-stream');
+  res.set('Content-Disposition', `inline; filename="${encodeURIComponent(archivo.nombre_archivo)}"`);
+  res.send(buffer);
+});
+
+router.delete('/:id', (req, res) => {
+  const info = db.prepare(`
+    DELETE FROM cliente_archivos WHERE id = ? AND empresa = ?
+  `).run(req.params.id, req.params.empresa);
+  if (info.changes === 0) return res.status(404).json({ error: 'Archivo no encontrado.' });
+  res.json({ ok: true });
+});
+
+export default router;
