@@ -42,4 +42,10 @@
   --shadow-card-hover: 0 4px 12px rgba(10, 22, 40, 0.12);
   --radius: 8px;
   --radius-sm: 6px;
+
+  /* Alias cortos (agenda) */
+  --r-sm: var(--radius-sm);
+  --r-md: var(--radius);
+  --shadow-sm: var(--shadow-card);
+  --blue-soft-drop: #DBEAFE; /* fondo de drop zone al arrastrar, un tono más marcado que --blue-soft */
 }

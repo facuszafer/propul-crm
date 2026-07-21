@@ -88,6 +88,31 @@
   outline-offset: -1px;
 }
 
+.fecha-accesos-rapidos {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.fecha-accesos-rapidos button {
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  background: var(--gray-50);
+  color: var(--gray-600);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fecha-accesos-rapidos button:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: var(--blue-light);
+}
+
 .modal-error {
   color: var(--red);
   font-size: 13px;

@@ -15,6 +15,7 @@ import VistaDashboard from './components/VistaDashboard.jsx';
 import VistaKanban from './components/VistaKanban.jsx';
 import VistaTabla from './components/VistaTabla.jsx';
 import VistaClientes from './components/VistaClientes.jsx';
+import VistaAgenda from './components/VistaAgenda.jsx';
 import TareaModal from './components/TareaModal.jsx';
 import ClienteDrawer from './components/ClienteDrawer.jsx';
 
@@ -26,7 +27,7 @@ const SIGUIENTE_ESTADO = {
 export default function App() {
   const [tareas, setTareas] = useState([]);
   const [stats, setStats] = useState({});
-  const [vista, setVista] = useState('dashboard'); // dashboard | kanban | tabla | clientes
+  const [vista, setVista] = useState('kanban'); // dashboard | kanban | tabla | clientes
   const [filtros, setFiltros] = useState({ q: '', prioridad: '', responsable: '', accion: '' });
   const [error, setError] = useState(null);
   // null = cerrado | 'nueva' = creando | objeto tarea = editando
@@ -81,6 +82,13 @@ export default function App() {
     setModal(tarea);
   }
 
+  // Drag & drop en la Agenda: cambia solo la fecha de vencimiento.
+  // Si el PUT falla, no se toca `tareas` y la card queda en su columna original.
+  async function actualizarFechaTarea(id, fecha_vencimiento) {
+    await api.editarTarea(id, { fecha_vencimiento });
+    await cargar();
+  }
+
   // Abre el detalle de un cliente desde la vista Clientes.
   function abrirCliente(empresa) {
     setClienteDrawer(empresa);
@@ -112,10 +120,11 @@ export default function App() {
       <div className="toolbar">
         <div className="toggle-vistas">
           {[
-            ['dashboard', 'Dashboard'],
             ['kanban', 'Tablero'],
             ['tabla', 'Tabla'],
             ['clientes', 'Clientes'],
+            ['agenda', 'Agenda'],
+            ['dashboard', 'Dashboard'],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -145,7 +154,7 @@ export default function App() {
       <main className="main">
         {error && <p className="sin-resultados">⚠️ {error}</p>}
 
-        {!error && vista !== 'dashboard' && filtradas.length === 0 && tareas.length > 0 && (
+        {!error && vista !== 'dashboard' && vista !== 'agenda' && filtradas.length === 0 && tareas.length > 0 && (
           <p className="sin-resultados">Ninguna tarea coincide con los filtros.</p>
         )}
 
@@ -160,6 +169,9 @@ export default function App() {
         )}
         {vista === 'clientes' && (
           <VistaClientes tareas={filtradas} onAbrirCliente={abrirCliente} />
+        )}
+        {vista === 'agenda' && (
+          <VistaAgenda tareas={tareas} onAbrir={abrirTarea} onActualizarFecha={actualizarFechaTarea} />
         )}
       </main>
 
@@ -184,10 +196,11 @@ export default function App() {
       {/* Navbar inferior fija, solo visible en mobile (<768px) */}
       <nav className="navbar-mobile">
         {[
-          ['dashboard', 'Dashboard', ICONO_DASHBOARD],
           ['kanban', 'Tablero', ICONO_TABLERO],
           ['tabla', 'Tabla', ICONO_TABLA],
           ['clientes', 'Clientes', ICONO_CLIENTES],
+          ['agenda', 'Agenda', ICONO_AGENDA],
+          ['dashboard', 'Dashboard', ICONO_DASHBOARD],
         ].map(([id, label, icono]) => (
           <button
             key={id}
@@ -236,5 +249,14 @@ const ICONO_CLIENTES = (
     <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
     <circle cx="17" cy="9" r="2.5" />
     <path d="M17 14.5c2.5 0.4 4 2.4 4 5" />
+  </svg>
+);
+
+const ICONO_AGENDA = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <rect x="3" y="4" width="18" height="17" rx="1.5" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="16" y1="2" x2="16" y2="6" />
   </svg>
 );

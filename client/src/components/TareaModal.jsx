@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { valoresUnicos } from '../utils.js';
+import { aISO, sumarDias, valoresUnicos } from '../utils.js';
 
 const ACCIONES = [
   'Envío de propuesta',
@@ -165,6 +165,17 @@ export default function TareaModal({ tarea, tareas, onCerrar, onGuardado }) {
             <label className="campo">
               Vencimiento
               <input type="date" value={form.fecha_vencimiento} onChange={set('fecha_vencimiento')} />
+              <div className="fecha-accesos-rapidos">
+                <button type="button" onClick={() => setForm({ ...form, fecha_vencimiento: aISO(new Date()) })}>
+                  Hoy
+                </button>
+                <button type="button" onClick={() => setForm({ ...form, fecha_vencimiento: aISO(sumarDias(new Date(), 1)) })}>
+                  Mañana
+                </button>
+                <button type="button" onClick={() => setForm({ ...form, fecha_vencimiento: aISO(sumarDias(new Date(), 7)) })}>
+                  En 1 semana
+                </button>
+              </div>
             </label>
 
             <label className="campo campo-ancho">

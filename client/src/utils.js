@@ -124,6 +124,63 @@ export function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+// --- Fechas de semana (vista Agenda) ---------------------------------------
+
+const DIAS_ABREV = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const MESES_ABREV = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+export const DIAS_SEMANA = DIAS_ABREV;
+
+// Lunes (00:00 local) de la semana que contiene `fecha`.
+export function lunesDeSemana(fecha) {
+  const d = new Date(fecha);
+  d.setHours(0, 0, 0, 0);
+  const dia = d.getDay(); // 0=Dom .. 6=Sáb
+  const offset = dia === 0 ? -6 : 1 - dia;
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+
+// Nueva fecha local sumando (o restando) `n` días — no muta `fecha`.
+export function sumarDias(fecha, n) {
+  const d = new Date(fecha);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+// Date local → "YYYY-MM-DD", sin pasar por UTC (evita el corrimiento de
+// día que da toISOString() en husos horarios negativos como Argentina).
+export function aISO(fecha) {
+  const y = fecha.getFullYear();
+  const m = String(fecha.getMonth() + 1).padStart(2, '0');
+  const d = String(fecha.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// "YYYY-MM-DD" de hoy, en horario local.
+export function hoyISO() {
+  return aISO(new Date());
+}
+
+// "YYYY-MM-DD" → Date local a medianoche. Evita `new Date(iso)`, que Chrome
+// interpreta como UTC y puede mostrar el día anterior en husos negativos
+// (Argentina, UTC-3).
+export function desdeISO(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// Date → "14 Jul"
+export function diaMesCorto(fecha) {
+  return `${fecha.getDate()} ${MESES_ABREV[fecha.getMonth()].replace(/^./, (c) => c.toUpperCase())}`;
+}
+
+// Lunes de una semana → "Semana del Lunes 14 Jul al Domingo 20 Jul 2025"
+export function formatearRangoSemana(lunes) {
+  const domingo = sumarDias(lunes, 6);
+  return `Semana del Lunes ${diaMesCorto(lunes)} al Domingo ${diaMesCorto(domingo)} ${domingo.getFullYear()}`;
+}
+
 // Detecta el tipo de link a partir de la URL pegada por el usuario, para
 // autocompletar el select del formulario de "Links rápidos".
 export function detectarTipoUrl(url) {
@@ -134,4 +191,11 @@ export function detectarTipoUrl(url) {
   if (u.includes('drive.google.com') || u.includes('docs.google.com')) return 'drive';
   if (/^https?:\/\//.test(u)) return 'web';
   return null;
+}
+
+// Extrae la dirección de mail limpia de un link tipo "mail" (soporta tanto
+// "mailto:nombre@empresa.com" como "nombre@empresa.com" guardado tal cual).
+export function extraerMail(url) {
+  const u = (url || '').trim();
+  return u.replace(/^mailto:/i, '');
 }

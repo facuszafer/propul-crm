@@ -1,0 +1,336 @@
+/* ---------------------------------------------------------------------------
+   agenda.css — Vista Agenda: navegación semanal, columnas por día, cards
+   compactas de tarea y columna "sin fecha".
+--------------------------------------------------------------------------- */
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- Navegación semanal --- */
+
+.agenda-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 12px 16px;
+}
+
+.agenda-nav-flecha {
+  background: var(--gray-100);
+  border: none;
+  border-radius: var(--r-md);
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.agenda-nav-flecha:hover {
+  background: var(--gray-200);
+}
+
+.agenda-nav-rango {
+  font-family: var(--font-display);
+  font-weight: 600;
+  min-width: 320px;
+  text-align: center;
+}
+
+.agenda-nav-hoy {
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 6px 14px;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+
+.agenda-nav-hoy:disabled {
+  background: var(--gray-200);
+  color: var(--gray-400);
+  cursor: default;
+}
+
+/* --- Filtros propios de la agenda --- */
+
+.agenda-filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.agenda-filtros select {
+  padding: 6px 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-sm);
+  font-family: var(--font-body);
+}
+
+.agenda-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--gray-600);
+  cursor: pointer;
+}
+
+/* --- Banner de vencidas de semanas anteriores --- */
+
+.agenda-vencidas-banner {
+  background: var(--red-soft);
+  border-left: 4px solid var(--red);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.agenda-vencidas-ver {
+  background: #fff;
+  border: 1px solid var(--red);
+  color: var(--red);
+  border-radius: var(--r-sm);
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+
+.agenda-vencidas-lista {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- Grilla de columnas --- */
+
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr) 1.1fr;
+  align-items: start;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--gray-100);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.agenda-col {
+  border-right: 1px solid var(--gray-100);
+  min-height: 120px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda-col:last-child {
+  border-right: none;
+}
+
+.agenda-col-finde {
+  background: var(--gray-50);
+}
+
+.agenda-col-dragover {
+  background: var(--blue-soft-drop);
+}
+
+.agenda-col-header {
+  padding: 8px 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gray-600);
+  text-align: center;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.agenda-col-header-hoy {
+  background: var(--blue);
+  color: #fff;
+}
+
+.agenda-col-header-sinfecha {
+  background: var(--gray-100);
+  cursor: pointer;
+}
+
+.agenda-col-sinfecha {
+  border-left: 2px solid var(--gray-300);
+}
+
+.agenda-col-body {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.agenda-col-vacia {
+  text-align: center;
+  color: var(--gray-300);
+  padding-top: 24px;
+  font-size: 20px;
+}
+
+/* --- Card de tarea --- */
+
+.agenda-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-sm);
+  padding: 8px 8px 8px 12px;
+  cursor: pointer;
+}
+
+.agenda-card[draggable='true'] {
+  cursor: grab;
+}
+
+.agenda-card[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.agenda-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.agenda-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+
+.agenda-card-p1::before { background: var(--red); }
+.agenda-card-p2::before { background: var(--orange); }
+.agenda-card-p3::before { background: var(--gray-300); }
+
+.agenda-card-vencida {
+  background: var(--red-soft);
+}
+
+.agenda-card-vencida.agenda-card-p1::before,
+.agenda-card-vencida.agenda-card-p2::before,
+.agenda-card-vencida.agenda-card-p3::before {
+  background: var(--red);
+}
+
+.agenda-card-completada {
+  opacity: 0.5;
+}
+
+.agenda-card-completada .agenda-card-empresa {
+  text-decoration: line-through;
+}
+
+.agenda-card-pill {
+  float: right;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.agenda-card-empresa {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.agenda-card-alerta {
+  color: var(--red);
+}
+
+.agenda-card-accion {
+  font-size: 12px;
+  color: var(--gray-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Toast de drag & drop --- */
+
+.agenda-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card-hover);
+  font-family: var(--font-display);
+  z-index: 50;
+}
+
+.agenda-toast-error {
+  background: var(--red);
+}
+
+/* --- Mobile: una columna por día, con swipe/flechas --- */
+
+.agenda-dia-nav-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .agenda-nav-rango {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .agenda-filtros {
+    flex-wrap: wrap;
+  }
+
+  .agenda-dia-nav-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  .agenda-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .agenda-col {
+    border-right: none;
+    border-bottom: 1px solid var(--gray-100);
+    max-height: none;
+  }
+
+  /* Solo se muestra el día activo del carrusel; "Sin fecha" queda siempre
+     visible debajo, como sección de acordeón aparte. */
+  .agenda-col-dia:not(.agenda-col-activa-mobile) {
+    display: none;
+  }
+
+  .agenda-col-sinfecha {
+    border-left: none;
+    border-top: 3px solid var(--gray-300);
+  }
+}
