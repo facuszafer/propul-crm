@@ -17,7 +17,20 @@
       "Bash(curl -s -o /dev/null -w '%{http_code}\\\\n' localhost:5173)",
       "Bash(curl -s -X POST localhost:3001/api/tareas -H 'Content-Type: application/json' -d '{\"empresa\":\"Zeta Test Vencida\",\"accion\":\"Llamar/Reunión\",\"prioridad\":\"P1\",\"responsable\":\"Facundo Szafersztejn\",\"estado\":\"En curso\",\"detalle\":\"Prueba de vencimiento\",\"fecha_vencimiento\":\"2026-07-10\"}')",
       "Bash(python3 -c \"import json,sys; print\\('creada id', json.load\\(sys.stdin\\)['id']\\)\")",
-      "Bash(git -c 'user.name=Facundo Szafersztejn' -c user.email=facuszafer@gmail.com commit -q -m 'Etapa D: vencimientos, export CSV y README *)"
+      "Bash(git -c 'user.name=Facundo Szafersztejn' -c user.email=facuszafer@gmail.com commit -q -m 'Etapa D: vencimientos, export CSV y README *)",
+      "Bash(git checkout *)",
+      "Bash(git commit -m ' *)",
+      "Bash(npm run *)",
+      "Bash(disown)",
+      "Bash(curl -s http://localhost:3001/api/dashboard)",
+      "Bash(curl -s http://localhost:3001/api/stats)",
+      "Bash(curl -s http://localhost:5173/ -o /dev/null -w \"%{http_code}\\\\n\")",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(npx --yes playwright --version)",
+      "Bash(npm ls *)",
+      "Bash(npm root *)",
+      "Bash(NODE_PATH=$\\(npm root -g\\) node /private/tmp/claude-501/-Users-facundoszafersztejn-Desktop-Propul-crm/4e997428-8110-4f18-a2b4-0661e0808f2c/scratchpad/screenshot.mjs)"
     ]
   }
 }

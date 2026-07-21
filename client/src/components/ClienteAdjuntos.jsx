@@ -9,13 +9,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { detectarTipoUrl, formatBytes } from '../utils.js';
+import { detectarTipoUrl, extraerMail, formatBytes } from '../utils.js';
 import {
-  IconCopy, IconDoc, IconEdit, IconExternal, IconPdf, IconPlay, IconPlus, IconTrash, IconX,
+  IconCopy, IconEdit, IconExternal, IconPlay, IconPlus, IconTrash, IconX,
   iconoPorTipoLink,
 } from './icons.jsx';
+import ArchivoPreviewModal from './ArchivoPreviewModal.jsx';
 
 const LIMITE_BYTES = 20 * 1024 * 1024;
+const ACCEPT_ARCHIVOS = 'image/*,video/*,application/pdf,.ppt,.pptx,.doc,.docx';
+const BADGE_DOC = { pdf: 'PDF', ppt: 'PPT', word: 'DOC', document: 'DOC' };
 const TIPOS_LINK = [
   { valor: 'whatsapp', etiqueta: 'WhatsApp' },
   { valor: 'mail', etiqueta: 'Mail' },
@@ -49,7 +52,9 @@ export default function ClienteAdjuntos({ empresa }) {
   const [subiendo, setSubiendo] = useState(null); // { progreso } | null
   const [errorArchivo, setErrorArchivo] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  const [preview, setPreview] = useState(null);
   const inputRef = useRef(null);
+  const appUrlRef = useRef(null);
 
   const [links, setLinks] = useState([]);
   const [linksCargados, setLinksCargados] = useState(false);
@@ -121,11 +126,40 @@ export default function ClienteAdjuntos({ empresa }) {
     }
   }
 
+  // Cachea el appUrl (o el origin actual) para no pedir /api/config en cada click.
+  async function obtenerAppUrl() {
+    if (appUrlRef.current) return appUrlRef.current;
+    try {
+      const config = await api.getConfig();
+      appUrlRef.current = config.appUrl || window.location.origin;
+    } catch {
+      appUrlRef.current = window.location.origin;
+    }
+    return appUrlRef.current;
+  }
+
+  async function abrirEnVisorGoogle(archivo) {
+    const base = await obtenerAppUrl();
+    const urlArchivo = `${base}${api.archivoUrl(empresa, archivo.id, true)}`;
+    const urlVisor = `https://docs.google.com/viewer?url=${encodeURIComponent(urlArchivo)}&embedded=false`;
+    window.open(urlVisor, '_blank', 'noopener');
+  }
+
   function abrirArchivo(e, archivo) {
     e.stopPropagation();
-    const url = api.archivoUrl(empresa, archivo.id);
-    if (archivo.tipo === 'image') setLightbox({ url, nombre: archivo.nombre_archivo });
-    else window.open(url, '_blank', 'noopener');
+    if (archivo.tipo === 'image') {
+      setLightbox({ url: api.archivoUrl(empresa, archivo.id, true), nombre: archivo.nombre_archivo });
+      return;
+    }
+    if (archivo.tipo === 'pdf') {
+      setPreview(archivo);
+      return;
+    }
+    if (archivo.tipo === 'ppt' || archivo.tipo === 'word') {
+      abrirEnVisorGoogle(archivo);
+      return;
+    }
+    window.open(api.archivoUrl(empresa, archivo.id, true), '_blank', 'noopener');
   }
 
   // --- Links -------------------------------------------------------------
@@ -189,7 +223,8 @@ export default function ClienteAdjuntos({ empresa }) {
   async function copiarUrl(e, link) {
     e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(link.url);
+      const texto = link.tipo === 'mail' ? extraerMail(link.url) : link.url;
+      await navigator.clipboard.writeText(texto);
       setCopiadoId(link.id);
       setTimeout(() => setCopiadoId((actual) => (actual === link.id ? null : actual)), 2000);
     } catch {
@@ -199,6 +234,11 @@ export default function ClienteAdjuntos({ empresa }) {
 
   function abrirUrl(e, link) {
     e.stopPropagation();
+    if (link.tipo === 'mail') {
+      const destinatario = extraerMail(link.url);
+      window.open(`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(destinatario)}`, '_blank', 'noopener');
+      return;
+    }
     window.open(link.url, '_blank', 'noopener');
   }
 
@@ -227,7 +267,7 @@ export default function ClienteAdjuntos({ empresa }) {
                   </button>
 
                   {archivo.tipo === 'image' && (
-                    <img src={api.archivoUrl(empresa, archivo.id)} alt={archivo.nombre_archivo} loading="lazy" />
+                    <img src={api.archivoUrl(empresa, archivo.id, true)} alt={archivo.nombre_archivo} loading="lazy" />
                   )}
 
                   {archivo.tipo === 'video' && (
@@ -237,9 +277,9 @@ export default function ClienteAdjuntos({ empresa }) {
                     </div>
                   )}
 
-                  {(archivo.tipo === 'pdf' || archivo.tipo === 'document') && (
-                    <div className="archivo-thumb-doc">
-                      {archivo.tipo === 'pdf' ? <IconPdf /> : <IconDoc />}
+                  {(archivo.tipo === 'pdf' || archivo.tipo === 'ppt' || archivo.tipo === 'word' || archivo.tipo === 'document') && (
+                    <div className={`archivo-thumb-doc archivo-thumb-doc-${archivo.tipo}`}>
+                      <span className="archivo-thumb-badge">{BADGE_DOC[archivo.tipo] || 'DOC'}</span>
                       <span className="archivo-thumb-nombre">{archivo.nombre_archivo}</span>
                       <span className="archivo-thumb-peso">{formatBytes(archivo.tamanio)}</span>
                     </div>
@@ -266,7 +306,7 @@ export default function ClienteAdjuntos({ empresa }) {
               <input
                 ref={inputRef}
                 type="file"
-                accept="image/*,video/*,.pdf,.doc,.docx"
+                accept={ACCEPT_ARCHIVOS}
                 onChange={handleFileChange}
                 onClick={(e) => e.stopPropagation()}
                 hidden
@@ -328,7 +368,7 @@ export default function ClienteAdjuntos({ empresa }) {
                 <input
                   value={formLink.url}
                   onChange={onUrlChange}
-                  placeholder="https://..."
+                  placeholder={formLink.tipo === 'mail' ? 'Ej: contacto@empresa.com' : 'https://...'}
                 />
                 <select
                   value={formLink.tipo}
@@ -362,6 +402,15 @@ export default function ClienteAdjuntos({ empresa }) {
           </button>
           <img src={lightbox.url} alt={lightbox.nombre} onClick={(e) => e.stopPropagation()} />
         </div>
+      )}
+
+      {preview && (
+        <ArchivoPreviewModal
+          archivo={preview}
+          urlInline={api.archivoUrl(empresa, preview.id, true)}
+          urlDescarga={api.archivoUrl(empresa, preview.id, false)}
+          onClose={() => setPreview(null)}
+        />
       )}
     </div>
   );

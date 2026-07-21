@@ -33,9 +33,13 @@ export const api = {
   getClientes: () => request('/api/clientes'),
   getDashboard: () => request('/api/dashboard'),
 
+  // Config pública (ej: APP_URL para armar links absolutos)
+  getConfig: () => request('/api/config'),
+
   // Archivos adjuntos de un cliente
   getArchivos: (empresa) => request(`/api/clientes/${encodeURIComponent(empresa)}/archivos`),
-  archivoUrl: (empresa, id) => `/api/clientes/${encodeURIComponent(empresa)}/archivos/${id}`,
+  archivoUrl: (empresa, id, inline = false) =>
+    `/api/clientes/${encodeURIComponent(empresa)}/archivos/${id}?inline=${inline}`,
   borrarArchivo: (empresa, id) =>
     request(`/api/clientes/${encodeURIComponent(empresa)}/archivos/${id}`, { method: 'DELETE' }),
   // XHR en vez de fetch: es la única forma estándar de reportar progreso de subida.

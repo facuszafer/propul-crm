@@ -68,6 +68,10 @@ Variables de entorno:
 - `DATA_DIR` — carpeta donde vive `propul.db`. En un hosting con filesystem
   efímero apuntarla al disco persistente (ej: `/data`), si no **la base se
   borra en cada deploy**.
+- `APP_URL` — dominio público de la app (ej: `https://propul-crm-production.up.railway.app`).
+  Se usa para armar la URL absoluta del archivo al previsualizar PPT/Word con
+  el visor de Google Docs. Si no está seteada, el frontend usa
+  `window.location.origin`.
 
 Pasos en Railway (igual de simple en Render):
 

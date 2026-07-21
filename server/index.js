@@ -21,6 +21,12 @@ const PORT = process.env.PORT || 3001;
 
 app.use(express.json());
 
+// Config pública mínima para el frontend (ej: armar URLs absolutas para el
+// visor de Google Docs, que necesita una URL pública del archivo).
+app.get('/api/config', (req, res) => {
+  res.json({ appUrl: process.env.APP_URL || null });
+});
+
 app.use('/api/tareas', tareasRouter);
 app.use('/api/clientes/:empresa/archivos', archivosRouter);
 app.use('/api/clientes/:empresa/links', linksRouter);

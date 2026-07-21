@@ -103,28 +103,19 @@ export function IconX({ size = 14 }) {
   );
 }
 
+export function IconDownload({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}
+
 export function IconPlay({ size = 22 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
       <path d="M7 4.5v15l13-7.5Z" />
-    </svg>
-  );
-}
-
-export function IconPdf({ size = 22 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="1.6" aria-hidden="true">
-      <path d="M6 3h8l4 4v14H6Z" />
-      <path d="M14 3v4h4" />
-    </svg>
-  );
-}
-
-export function IconDoc({ size = 22 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--blue)" strokeWidth="1.6" aria-hidden="true">
-      <path d="M6 3h8l4 4v14H6Z" />
-      <path d="M14 3v4h4" />
     </svg>
   );
 }

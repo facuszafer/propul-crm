@@ -6,7 +6,8 @@
 // Endpoints (montado en /api/clientes/:empresa/archivos):
 //   POST   /                 → subir archivo (multipart/form-data, campo "archivo")
 //   GET    /                 → listar archivos del cliente (sin el campo "datos")
-//   GET    /:id               → descargar/previsualizar el archivo completo
+//   GET    /:id?inline=true   → previsualizar el archivo (Content-Disposition: inline)
+//   GET    /:id               → descargar el archivo (Content-Disposition: attachment)
 //   DELETE /:id               → eliminar archivo
 // ---------------------------------------------------------------------------
 
@@ -19,14 +20,26 @@ const router = Router({ mergeParams: true });
 const LIMITE_BYTES = 20 * 1024 * 1024; // 20MB
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: LIMITE_BYTES } });
 
-// Deduce el "tipo" simplificado (image | video | pdf | document) a partir
-// del mime type, para poder elegir el ícono/preview correcto en el frontend
-// sin tener que parsear el mime ahí.
-function inferirTipo(mimeType) {
-  if (!mimeType) return 'document';
-  if (mimeType.startsWith('image/')) return 'image';
-  if (mimeType.startsWith('video/')) return 'video';
-  if (mimeType === 'application/pdf') return 'pdf';
+const MIME_PPT = [
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+];
+const MIME_WORD = [
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
+
+// Deduce el "tipo" simplificado (image | video | pdf | ppt | word | document) a
+// partir del mime type (con fallback a la extensión, porque algunos navegadores
+// mandan mimetypes genéricos), para poder elegir el ícono/preview correcto en
+// el frontend sin tener que parsear el mime ahí.
+function inferirTipo(mimeType, nombreArchivo = '') {
+  const ext = nombreArchivo.split('.').pop()?.toLowerCase();
+  if (mimeType?.startsWith('image/')) return 'image';
+  if (mimeType?.startsWith('video/')) return 'video';
+  if (mimeType === 'application/pdf' || ext === 'pdf') return 'pdf';
+  if (MIME_PPT.includes(mimeType) || ext === 'ppt' || ext === 'pptx') return 'ppt';
+  if (MIME_WORD.includes(mimeType) || ext === 'doc' || ext === 'docx') return 'word';
   return 'document';
 }
 
@@ -51,7 +64,7 @@ router.post('/', (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'No se recibió ningún archivo.' });
 
     const empresa = req.params.empresa;
-    const tipo = inferirTipo(req.file.mimetype);
+    const tipo = inferirTipo(req.file.mimetype, req.file.originalname);
     const datos = req.file.buffer.toString('base64');
 
     const info = db.prepare(`
@@ -71,8 +84,9 @@ router.get('/:id', (req, res) => {
   if (!archivo) return res.status(404).json({ error: 'Archivo no encontrado.' });
 
   const buffer = Buffer.from(archivo.datos, 'base64');
+  const disposicion = req.query.inline === 'true' ? 'inline' : 'attachment';
   res.set('Content-Type', archivo.mime_type || 'application/octet-stream');
-  res.set('Content-Disposition', `inline; filename="${encodeURIComponent(archivo.nombre_archivo)}"`);
+  res.set('Content-Disposition', `${disposicion}; filename="${encodeURIComponent(archivo.nombre_archivo)}"`);
   res.send(buffer);
 });
 
