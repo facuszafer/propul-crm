@@ -19,7 +19,9 @@ export default defineConfig({
           {
             // Workbox compara las regex contra la URL completa (con host),
             // por eso se usa un matcher por pathname en vez de /^\/api\//.
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
+            // Se excluye /api/events: es un stream SSE de larga duración, no
+            // una respuesta cacheable.
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/') && url.pathname !== '/api/events',
             handler: 'NetworkFirst',
             options: { cacheName: 'api-cache', networkTimeoutSeconds: 5 },
           },

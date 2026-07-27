@@ -11,6 +11,7 @@
 
 import { Router } from 'express';
 import db from '../db.js';
+import { broadcast } from '../events.js';
 
 const router = Router({ mergeParams: true });
 
@@ -53,6 +54,7 @@ router.post('/', (req, res) => {
   `).run(req.params.empresa, datos.etiqueta, datos.url, datos.tipo);
 
   const link = db.prepare('SELECT * FROM cliente_links WHERE id = ?').get(info.lastInsertRowid);
+  broadcast('links');
   res.status(201).json(link);
 });
 
@@ -69,6 +71,7 @@ router.put('/:id', (req, res) => {
   `).run(datos.etiqueta, datos.url, datos.tipo, existente.id);
 
   const link = db.prepare('SELECT * FROM cliente_links WHERE id = ?').get(existente.id);
+  broadcast('links');
   res.json(link);
 });
 
@@ -77,6 +80,7 @@ router.delete('/:id', (req, res) => {
     DELETE FROM cliente_links WHERE id = ? AND empresa = ?
   `).run(req.params.id, req.params.empresa);
   if (info.changes === 0) return res.status(404).json({ error: 'Link no encontrado.' });
+  broadcast('links');
   res.json({ ok: true });
 });
 

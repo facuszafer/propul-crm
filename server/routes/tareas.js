@@ -12,6 +12,7 @@
 
 import { Router } from 'express';
 import db from '../db.js';
+import { broadcast } from '../events.js';
 
 const router = Router();
 
@@ -87,6 +88,7 @@ router.post('/', (req, res) => {
   `).run(datos);
 
   const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(info.lastInsertRowid);
+  broadcast('tareas');
   res.status(201).json(tarea);
 });
 
@@ -109,12 +111,14 @@ router.put('/:id', (req, res) => {
   `).run({ ...datos, id: existente.id });
 
   const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(existente.id);
+  broadcast('tareas');
   res.json(tarea);
 });
 
 router.delete('/:id', (req, res) => {
   const info = db.prepare('DELETE FROM tareas WHERE id = ?').run(req.params.id);
   if (info.changes === 0) return res.status(404).json({ error: 'Tarea no encontrada.' });
+  broadcast('tareas');
   res.json({ ok: true });
 });
 
@@ -147,6 +151,7 @@ router.post('/:id/interacciones', (req, res) => {
         .run(tarea.id, tipo, limpiar(req.body.descripcion));
 
   const interaccion = db.prepare('SELECT * FROM interacciones WHERE id = ?').get(info.lastInsertRowid);
+  broadcast('interacciones');
   res.status(201).json(interaccion);
 });
 

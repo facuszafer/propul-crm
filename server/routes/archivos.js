@@ -14,6 +14,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import db from '../db.js';
+import { broadcast } from '../events.js';
 
 const router = Router({ mergeParams: true });
 
@@ -65,14 +66,20 @@ router.post('/', (req, res) => {
 
     const empresa = req.params.empresa;
     const tipo = inferirTipo(req.file.mimetype, req.file.originalname);
+    // El mimetype que manda el navegador/dispositivo no siempre es confiable
+    // (algunos mandan application/octet-stream para PDFs). Si ya inferimos
+    // que es un PDF por la extensión, forzamos el mime_type canónico para
+    // que el navegador lo pueda previsualizar inline sin importar el origen.
+    const mimeType = tipo === 'pdf' ? 'application/pdf' : req.file.mimetype;
     const datos = req.file.buffer.toString('base64');
 
     const info = db.prepare(`
       INSERT INTO cliente_archivos (empresa, nombre_archivo, tipo, mime_type, tamanio, datos)
       VALUES (?, ?, ?, ?, ?, ?)
-    `).run(empresa, req.file.originalname, tipo, req.file.mimetype, req.file.size, datos);
+    `).run(empresa, req.file.originalname, tipo, mimeType, req.file.size, datos);
 
     const archivo = db.prepare(`SELECT ${COLUMNAS_LISTADO} FROM cliente_archivos WHERE id = ?`).get(info.lastInsertRowid);
+    broadcast('archivos');
     res.status(201).json(archivo);
   });
 });
@@ -85,7 +92,10 @@ router.get('/:id', (req, res) => {
 
   const buffer = Buffer.from(archivo.datos, 'base64');
   const disposicion = req.query.inline === 'true' ? 'inline' : 'attachment';
-  res.set('Content-Type', archivo.mime_type || 'application/octet-stream');
+  // Fallback también acá (no solo al subir) para los PDFs que ya quedaron
+  // guardados con un mime_type incorrecto antes de este fix.
+  const mimeType = archivo.tipo === 'pdf' ? 'application/pdf' : archivo.mime_type;
+  res.set('Content-Type', mimeType || 'application/octet-stream');
   res.set('Content-Disposition', `${disposicion}; filename="${encodeURIComponent(archivo.nombre_archivo)}"`);
   res.send(buffer);
 });
@@ -95,6 +105,7 @@ router.delete('/:id', (req, res) => {
     DELETE FROM cliente_archivos WHERE id = ? AND empresa = ?
   `).run(req.params.id, req.params.empresa);
   if (info.changes === 0) return res.status(404).json({ error: 'Archivo no encontrado.' });
+  broadcast('archivos');
   res.json({ ok: true });
 });
 

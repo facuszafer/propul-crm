@@ -15,6 +15,7 @@ import statsRouter from './routes/stats.js';
 import dashboardRouter from './routes/dashboard.js';
 import archivosRouter from './routes/archivos.js';
 import linksRouter from './routes/links.js';
+import { sseHandler } from './events.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -26,6 +27,10 @@ app.use(express.json());
 app.get('/api/config', (req, res) => {
   res.json({ appUrl: process.env.APP_URL || null });
 });
+
+// Server-Sent Events: los clientes conectados reciben un aviso cada vez que
+// alguien crea/edita/borra algo, para refrescar sin recargar la página.
+app.get('/api/events', sseHandler);
 
 app.use('/api/tareas', tareasRouter);
 app.use('/api/clientes/:empresa/archivos', archivosRouter);

@@ -66,6 +66,14 @@ export default function App() {
     cargar();
   }, []);
 
+  // SSE: cuando alguien más crea/edita/borra algo, recargamos tareas+stats
+  // para que la vista se actualice sola, sin que el usuario tenga que refrescar.
+  useEffect(() => {
+    const eventos = new EventSource('/api/events');
+    eventos.onmessage = () => cargar();
+    return () => eventos.close();
+  }, []);
+
   // Botón rápido del kanban: avanza el estado sin abrir el modal.
   async function avanzarEstado(tarea) {
     const estado = SIGUIENTE_ESTADO[tarea.estado];
