@@ -15,6 +15,12 @@ export default defineConfig({
       // linkeado a mano desde index.html.
       manifest: false,
       workbox: {
+        // Sin esto, el fallback SPA del service worker intercepta CUALQUIER
+        // request de navegación (incluido el src de un <iframe>, que el
+        // browser trata como navegación) y devuelve index.html en vez de
+        // dejarlo pasar — rompía la vista previa de PDF, que mostraba el
+        // CRM en vez del archivo.
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             // Workbox compara las regex contra la URL completa (con host),
