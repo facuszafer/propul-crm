@@ -18,12 +18,39 @@
   padding: 16px;
 }
 
+.dash-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .dash-panel h3 {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 14px;
   color: var(--gray-900);
-  margin-bottom: 12px;
+}
+
+.dash-panel-badge {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1;
+  border-radius: 99px;
+  padding: 3px 9px;
+  flex-shrink: 0;
+}
+
+.dash-panel-badge--ok {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.dash-panel-badge--alerta {
+  background: var(--red-soft);
+  color: var(--red);
 }
 
 .dash-vacio {

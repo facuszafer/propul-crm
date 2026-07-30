@@ -31,7 +31,10 @@ export default function VistaKanban({ tareas, onAbrir, onAvanzar }) {
           const columna = tareas.filter((t) => t.estado === estado).sort(porUrgencia);
           return (
             <div
-              className={'kanban-col' + (estado === estadoMobile ? ' kanban-col-activa-mobile' : '')}
+              className={
+                'kanban-col kanban-col--' + estado.toLowerCase().replaceAll(' ', '-') +
+                (estado === estadoMobile ? ' kanban-col-activa-mobile' : '')
+              }
               key={estado}
             >
               <div className="kanban-col-titulo">

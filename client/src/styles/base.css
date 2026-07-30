@@ -78,6 +78,7 @@ textarea {
 }
 
 .stat {
+  position: relative;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius);
@@ -86,12 +87,43 @@ textarea {
   text-align: center;
 }
 
+/* La stat más urgente (P1 pendientes, cuando hay) lidera visualmente al resto */
+.stat-urgente {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.stat-urgente .stat-numero {
+  font-size: 24px;
+}
+
+.stat-urgente .stat-label {
+  color: #fca5a5;
+}
+
+.stat-punto {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: stat-pulso 1.8s ease-in-out infinite;
+}
+
+@keyframes stat-pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 .stat-numero {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 20px;
   line-height: 1.2;
   color: #fff;
+  transition: font-size 0.15s;
 }
 
 .stat-numero.alerta { color: var(--red); }
@@ -128,6 +160,9 @@ textarea {
 }
 
 .toggle-vistas button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   border: none;
   background: transparent;
   padding: 7px 16px;
@@ -135,6 +170,15 @@ textarea {
   font-weight: 600;
   font-size: 13px;
   color: var(--gray-500);
+  transition: color 0.15s;
+}
+
+.toggle-vistas button svg {
+  flex-shrink: 0;
+}
+
+.toggle-vistas button:hover:not(.activa) {
+  color: var(--navy);
 }
 
 .toggle-vistas button.activa {
@@ -253,6 +297,85 @@ textarea {
   color: var(--gray-400);
   padding: 48px 0;
   font-family: var(--font-display);
+}
+
+/* --- Estado de carga compartido (mismo spinner que la vista previa de archivos) */
+
+.cargando-bloque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gray-500);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.cargando-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--gray-300);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Toast de confirmación (guardar / borrar / mover) ------------------------ */
+
+.toast-wrap {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 11px 18px;
+  box-shadow: 0 10px 30px rgba(10, 22, 40, 0.35);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  animation: toast-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cyan);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 767px) {
+  .toast-wrap {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
 }
 
 /* --- PWA: banner offline ----------------------------------------------------- */

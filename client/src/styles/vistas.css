@@ -42,6 +42,16 @@
   padding: 1px 8px;
 }
 
+.kanban-col--en-curso .kanban-col-contador {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.kanban-col--completada .kanban-col-contador {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
 .kanban-cards {
   display: flex;
   flex-direction: column;

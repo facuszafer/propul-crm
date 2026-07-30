@@ -18,6 +18,16 @@ import VistaClientes from './components/VistaClientes.jsx';
 import VistaAgenda from './components/VistaAgenda.jsx';
 import TareaModal from './components/TareaModal.jsx';
 import ClienteDrawer from './components/ClienteDrawer.jsx';
+import Toast from './components/Toast.jsx';
+import { IconAgenda, IconClientes, IconDashboard, IconTabla, IconTablero } from './components/icons.jsx';
+
+const VISTAS = [
+  ['kanban', 'Tablero', IconTablero],
+  ['tabla', 'Tabla', IconTabla],
+  ['clientes', 'Clientes', IconClientes],
+  ['agenda', 'Agenda', IconAgenda],
+  ['dashboard', 'Dashboard', IconDashboard],
+];
 
 const SIGUIENTE_ESTADO = {
   'No iniciada': 'En curso',
@@ -35,6 +45,18 @@ export default function App() {
   // null = cerrado | string con el nombre de la empresa = drawer abierto
   const [clienteDrawer, setClienteDrawer] = useState(null);
   const [offline, setOffline] = useState(!navigator.onLine);
+  const [toast, setToast] = useState(null);
+
+  // Confirmación transitoria tras guardar/borrar/mover una tarea.
+  function notificar(mensaje) {
+    setToast(mensaje);
+  }
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   // PWA: al perder conexión se avisa que los datos vienen del caché
   // del service worker; el banner se va solo cuando vuelve la red.
@@ -81,6 +103,7 @@ export default function App() {
     try {
       await api.editarTarea(tarea.id, { estado });
       await cargar();
+      notificar(`${tarea.empresa} → ${estado}`);
     } catch (e) {
       setError(e.message);
     }
@@ -95,6 +118,7 @@ export default function App() {
   async function actualizarFechaTarea(id, fecha_vencimiento) {
     await api.editarTarea(id, { fecha_vencimiento });
     await cargar();
+    notificar('Fecha actualizada');
   }
 
   // Abre el detalle de un cliente desde la vista Clientes.
@@ -110,9 +134,10 @@ export default function App() {
   }
 
   // Al guardar o borrar desde el modal: cerrar y recargar todo.
-  async function alGuardar() {
+  async function alGuardar(mensaje) {
     setModal(null);
     await cargar();
+    if (mensaje) notificar(mensaje);
   }
 
   const filtradas = filtrarTareas(tareas, filtros);
@@ -127,18 +152,13 @@ export default function App() {
 
       <div className="toolbar">
         <div className="toggle-vistas">
-          {[
-            ['kanban', 'Tablero'],
-            ['tabla', 'Tabla'],
-            ['clientes', 'Clientes'],
-            ['agenda', 'Agenda'],
-            ['dashboard', 'Dashboard'],
-          ].map(([id, label]) => (
+          {VISTAS.map(([id, label, Icono]) => (
             <button
               key={id}
               className={vista === id ? 'activa' : ''}
               onClick={() => setVista(id)}
             >
+              <Icono />
               {label}
             </button>
           ))}
@@ -201,22 +221,18 @@ export default function App() {
         />
       )}
 
+      <Toast mensaje={toast} />
+
       {/* Navbar inferior fija, solo visible en mobile (<768px) */}
       <nav className="navbar-mobile">
-        {[
-          ['kanban', 'Tablero', ICONO_TABLERO],
-          ['tabla', 'Tabla', ICONO_TABLA],
-          ['clientes', 'Clientes', ICONO_CLIENTES],
-          ['agenda', 'Agenda', ICONO_AGENDA],
-          ['dashboard', 'Dashboard', ICONO_DASHBOARD],
-        ].map(([id, label, icono]) => (
+        {VISTAS.map(([id, label, Icono]) => (
           <button
             key={id}
             className={vista === id ? 'activa' : ''}
             onClick={() => setVista(id)}
             aria-label={label}
           >
-            {icono}
+            <Icono size={22} />
             <span>{label}</span>
           </button>
         ))}
@@ -224,47 +240,3 @@ export default function App() {
     </>
   );
 }
-
-// Íconos de la navbar mobile (inline para no sumar dependencias).
-const ICONO_DASHBOARD = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <rect x="3" y="3" width="8" height="8" rx="1.5" />
-    <rect x="13" y="3" width="8" height="5" rx="1.5" />
-    <rect x="13" y="10" width="8" height="11" rx="1.5" />
-    <rect x="3" y="13" width="8" height="8" rx="1.5" />
-  </svg>
-);
-
-const ICONO_TABLERO = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <rect x="3" y="3" width="7" height="14" rx="1.5" />
-    <rect x="14" y="3" width="7" height="9" rx="1.5" />
-  </svg>
-);
-
-const ICONO_TABLA = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <rect x="3" y="4" width="18" height="16" rx="1.5" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-    <line x1="3" y1="15" x2="21" y2="15" />
-    <line x1="10" y1="10" x2="10" y2="20" />
-  </svg>
-);
-
-const ICONO_CLIENTES = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <circle cx="9" cy="8" r="3.5" />
-    <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
-    <circle cx="17" cy="9" r="2.5" />
-    <path d="M17 14.5c2.5 0.4 4 2.4 4 5" />
-  </svg>
-);
-
-const ICONO_AGENDA = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <rect x="3" y="4" width="18" height="17" rx="1.5" />
-    <line x1="3" y1="9" x2="21" y2="9" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-  </svg>
-);

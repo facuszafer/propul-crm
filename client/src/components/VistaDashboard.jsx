@@ -17,7 +17,9 @@ export default function VistaDashboard({ onAbrir, onVerTodas }) {
   }, []);
 
   if (error) return <p className="sin-resultados">⚠️ {error}</p>;
-  if (!data) return <p className="sin-resultados">Cargando…</p>;
+  if (!data) return (
+    <p className="cargando-bloque"><span className="cargando-spinner" />Cargando resumen…</p>
+  );
 
   const { tareasUrgentes, totalUrgentes, cargaPorResponsable, actividadReciente, p1SinFecha } = data;
   const maxCarga = Math.max(1, ...cargaPorResponsable.map((c) => c.cantidad));
@@ -25,7 +27,12 @@ export default function VistaDashboard({ onAbrir, onVerTodas }) {
   return (
     <div className="dashboard">
       <section className="dash-panel">
-        <h3>Tareas vencidas o por vencer</h3>
+        <div className="dash-panel-header">
+          <h3>Tareas vencidas o por vencer</h3>
+          <span className={`dash-panel-badge ${totalUrgentes > 0 ? 'dash-panel-badge--alerta' : 'dash-panel-badge--ok'}`}>
+            {totalUrgentes}
+          </span>
+        </div>
         {tareasUrgentes.length === 0 ? (
           <p className="dash-vacio">Sin tareas vencidas ni próximas a vencer 🎉</p>
         ) : (
@@ -58,7 +65,9 @@ export default function VistaDashboard({ onAbrir, onVerTodas }) {
       </section>
 
       <section className="dash-panel">
-        <h3>Carga por responsable</h3>
+        <div className="dash-panel-header">
+          <h3>Carga por responsable</h3>
+        </div>
         {cargaPorResponsable.length === 0 ? (
           <p className="dash-vacio">No hay tareas pendientes asignadas.</p>
         ) : (
@@ -80,7 +89,9 @@ export default function VistaDashboard({ onAbrir, onVerTodas }) {
       </section>
 
       <section className="dash-panel">
-        <h3>Actividad reciente</h3>
+        <div className="dash-panel-header">
+          <h3>Actividad reciente</h3>
+        </div>
         {actividadReciente.length === 0 ? (
           <p className="dash-vacio">Todavía no hay interacciones registradas.</p>
         ) : (
@@ -100,7 +111,12 @@ export default function VistaDashboard({ onAbrir, onVerTodas }) {
       </section>
 
       <section className="dash-panel">
-        <h3>P1 sin fecha de vencimiento</h3>
+        <div className="dash-panel-header">
+          <h3>P1 sin fecha de vencimiento</h3>
+          <span className={`dash-panel-badge ${p1SinFecha.length > 0 ? 'dash-panel-badge--alerta' : 'dash-panel-badge--ok'}`}>
+            {p1SinFecha.length}
+          </span>
+        </div>
         {p1SinFecha.length === 0 ? (
           <p className="dash-vacio">Todas las P1 tienen fecha asignada 👍</p>
         ) : (

@@ -67,7 +67,7 @@ export default function TareaModal({ tarea, tareas, onCerrar, onGuardado }) {
       } else {
         await api.crearTarea(form);
       }
-      onGuardado();
+      onGuardado(editando ? 'Cambios guardados' : 'Tarea creada');
     } catch (err) {
       setError(err.message);
     }
@@ -76,7 +76,7 @@ export default function TareaModal({ tarea, tareas, onCerrar, onGuardado }) {
   async function borrar() {
     try {
       await api.borrarTarea(tarea.id);
-      onGuardado();
+      onGuardado('Tarea eliminada');
     } catch (err) {
       setError(err.message);
     }

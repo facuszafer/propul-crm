@@ -172,7 +172,7 @@ export default function ClienteDrawer({ empresa, tareas, onCerrar, onAbrirTarea 
             )}
 
             {cargando ? (
-              <p className="interacciones-vacio">Cargando…</p>
+              <p className="cargando-bloque"><span className="cargando-spinner" />Cargando historial…</p>
             ) : interacciones.length === 0 ? (
               <p className="interacciones-vacio">Sin interacciones registradas todavía.</p>
             ) : (
