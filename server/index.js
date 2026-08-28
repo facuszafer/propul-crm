@@ -16,6 +16,9 @@ import dashboardRouter from './routes/dashboard.js';
 import archivosRouter from './routes/archivos.js';
 import linksRouter from './routes/links.js';
 import { sseHandler } from './events.js';
+import { initDb } from './db.js';
+
+await initDb();
 
 const app = express();
 const PORT = process.env.PORT || 3001;

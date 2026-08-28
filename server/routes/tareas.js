@@ -1,36 +1,19 @@
-// ---------------------------------------------------------------------------
-// routes/tareas.js — CRUD de tareas + historial de interacciones anidado.
-//
-// Endpoints:
-//   GET    /api/tareas                       → todas las tareas
-//   POST   /api/tareas                       → crear tarea
-//   PUT    /api/tareas/:id                   → editar tarea
-//   DELETE /api/tareas/:id                   → borrar tarea (y su historial)
-//   GET    /api/tareas/:id/interacciones     → historial de una tarea
-//   POST   /api/tareas/:id/interacciones     → agregar interacción
-// ---------------------------------------------------------------------------
-
 import { Router } from 'express';
-import db from '../db.js';
+import pool from '../db.js';
 import { broadcast } from '../events.js';
 
 const router = Router();
 
-// Valores permitidos — la validación acá evita que un typo del frontend
-// (o un curl a mano) meta datos inconsistentes en la base.
 const PRIORIDADES = ['P1', 'P2', 'P3'];
 const ESTADOS = ['No iniciada', 'En curso', 'Completada'];
 const TIPOS_INTERACCION = ['Llamada', 'Mail', 'Reunión', 'WhatsApp', 'Nota'];
 
-// Convierte '' en null y recorta espacios; el frontend manda strings vacíos
-// en los campos opcionales que quedaron sin completar.
 const limpiar = (v) => {
   if (v === undefined || v === null) return null;
   const s = String(v).trim();
   return s === '' ? null : s;
 };
 
-// Valida el body de crear/editar. Devuelve { error } o { datos } normalizados.
 function validarTarea(body) {
   const empresa = limpiar(body.empresa);
   if (!empresa) return { error: 'El campo "empresa" es obligatorio.' };
@@ -64,95 +47,88 @@ function validarTarea(body) {
   };
 }
 
-// --- Tareas ---------------------------------------------------------------
-
-router.get('/', (req, res) => {
-  // Incluimos cuántas interacciones tiene cada tarea, para mostrar un
-  // contador en la UI sin pedir el historial completo de todas.
-  const tareas = db.prepare(`
+router.get('/', async (req, res) => {
+  const { rows } = await pool.query(`
     SELECT t.*,
-           (SELECT COUNT(*) FROM interacciones i WHERE i.tarea_id = t.id) AS interacciones_count
+           (SELECT COUNT(*) FROM interacciones i WHERE i.tarea_id = t.id)::int AS interacciones_count
     FROM tareas t
     ORDER BY t.created_at DESC
-  `).all();
-  res.json(tareas);
+  `);
+  res.json(rows);
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const { error, datos } = validarTarea(req.body);
   if (error) return res.status(400).json({ error });
 
-  const info = db.prepare(`
+  const { rows } = await pool.query(`
     INSERT INTO tareas (empresa, accion, prioridad, responsable, partner, estado, detalle, fecha_vencimiento)
-    VALUES (@empresa, @accion, @prioridad, @responsable, @partner, @estado, @detalle, @fecha_vencimiento)
-  `).run(datos);
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    RETURNING *
+  `, [datos.empresa, datos.accion, datos.prioridad, datos.responsable, datos.partner, datos.estado, datos.detalle, datos.fecha_vencimiento]);
 
-  const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(info.lastInsertRowid);
   broadcast('tareas');
-  res.status(201).json(tarea);
+  res.status(201).json(rows[0]);
 });
 
-router.put('/:id', (req, res) => {
-  const existente = db.prepare('SELECT * FROM tareas WHERE id = ?').get(req.params.id);
-  if (!existente) return res.status(404).json({ error: 'Tarea no encontrada.' });
+router.put('/:id', async (req, res) => {
+  const existing = await pool.query('SELECT * FROM tareas WHERE id = $1', [req.params.id]);
+  if (!existing.rows[0]) return res.status(404).json({ error: 'Tarea no encontrada.' });
 
-  // Merge: lo que no venga en el body conserva su valor actual. Así el
-  // botón de "avanzar estado" puede mandar solo { estado } sin pisar el resto.
+  const existente = existing.rows[0];
   const { error, datos } = validarTarea({ ...existente, ...req.body });
   if (error) return res.status(400).json({ error });
 
-  db.prepare(`
+  const { rows } = await pool.query(`
     UPDATE tareas SET
-      empresa = @empresa, accion = @accion, prioridad = @prioridad,
-      responsable = @responsable, partner = @partner, estado = @estado,
-      detalle = @detalle, fecha_vencimiento = @fecha_vencimiento,
-      updated_at = datetime('now')
-    WHERE id = @id
-  `).run({ ...datos, id: existente.id });
+      empresa = $1, accion = $2, prioridad = $3,
+      responsable = $4, partner = $5, estado = $6,
+      detalle = $7, fecha_vencimiento = $8,
+      updated_at = NOW()
+    WHERE id = $9
+    RETURNING *
+  `, [datos.empresa, datos.accion, datos.prioridad, datos.responsable, datos.partner, datos.estado, datos.detalle, datos.fecha_vencimiento, existente.id]);
 
-  const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(existente.id);
   broadcast('tareas');
-  res.json(tarea);
+  res.json(rows[0]);
 });
 
-router.delete('/:id', (req, res) => {
-  const info = db.prepare('DELETE FROM tareas WHERE id = ?').run(req.params.id);
-  if (info.changes === 0) return res.status(404).json({ error: 'Tarea no encontrada.' });
+router.delete('/:id', async (req, res) => {
+  const result = await pool.query('DELETE FROM tareas WHERE id = $1', [req.params.id]);
+  if (result.rowCount === 0) return res.status(404).json({ error: 'Tarea no encontrada.' });
   broadcast('tareas');
   res.json({ ok: true });
 });
 
-// --- Interacciones (historial por tarea) -----------------------------------
+router.get('/:id/interacciones', async (req, res) => {
+  const tarea = await pool.query('SELECT id FROM tareas WHERE id = $1', [req.params.id]);
+  if (!tarea.rows[0]) return res.status(404).json({ error: 'Tarea no encontrada.' });
 
-router.get('/:id/interacciones', (req, res) => {
-  const tarea = db.prepare('SELECT id FROM tareas WHERE id = ?').get(req.params.id);
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada.' });
-
-  const interacciones = db.prepare(`
-    SELECT * FROM interacciones WHERE tarea_id = ? ORDER BY fecha DESC, id DESC
-  `).all(tarea.id);
-  res.json(interacciones);
+  const { rows } = await pool.query(`
+    SELECT * FROM interacciones WHERE tarea_id = $1 ORDER BY fecha DESC, id DESC
+  `, [tarea.rows[0].id]);
+  res.json(rows);
 });
 
-router.post('/:id/interacciones', (req, res) => {
-  const tarea = db.prepare('SELECT id FROM tareas WHERE id = ?').get(req.params.id);
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada.' });
+router.post('/:id/interacciones', async (req, res) => {
+  const tarea = await pool.query('SELECT id FROM tareas WHERE id = $1', [req.params.id]);
+  if (!tarea.rows[0]) return res.status(404).json({ error: 'Tarea no encontrada.' });
 
   const tipo = limpiar(req.body.tipo);
   if (!TIPOS_INTERACCION.includes(tipo)) {
     return res.status(400).json({ error: `Tipo inválido. Valores permitidos: ${TIPOS_INTERACCION.join(', ')}` });
   }
 
-  const fecha = limpiar(req.body.fecha); // opcional: si no viene, usa el default (ahora)
-  const info = fecha
-    ? db.prepare('INSERT INTO interacciones (tarea_id, tipo, descripcion, fecha) VALUES (?, ?, ?, ?)')
-        .run(tarea.id, tipo, limpiar(req.body.descripcion), fecha)
-    : db.prepare('INSERT INTO interacciones (tarea_id, tipo, descripcion) VALUES (?, ?, ?)')
-        .run(tarea.id, tipo, limpiar(req.body.descripcion));
+  const fecha = limpiar(req.body.fecha);
+  const { rows } = await pool.query(
+    `INSERT INTO interacciones (tarea_id, tipo, descripcion, fecha)
+     VALUES ($1, $2, $3, COALESCE($4::timestamptz, NOW()))
+     RETURNING *`,
+    [tarea.rows[0].id, tipo, limpiar(req.body.descripcion), fecha || null]
+  );
 
-  const interaccion = db.prepare('SELECT * FROM interacciones WHERE id = ?').get(info.lastInsertRowid);
   broadcast('interacciones');
-  res.status(201).json(interaccion);
+  res.status(201).json(rows[0]);
 });
 
 export default router;

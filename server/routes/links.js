@@ -1,16 +1,5 @@
-// ---------------------------------------------------------------------------
-// routes/links.js — Links rápidos por cliente (Drive, WhatsApp, mail, etc.)
-// para compartir por mail o WhatsApp.
-//
-// Endpoints (montado en /api/clientes/:empresa/links):
-//   GET    /       → listar links del cliente
-//   POST   /       → crear link { etiqueta, url, tipo }
-//   PUT    /:id    → editar link
-//   DELETE /:id    → eliminar link
-// ---------------------------------------------------------------------------
-
 import { Router } from 'express';
-import db from '../db.js';
+import pool from '../db.js';
 import { broadcast } from '../events.js';
 
 const router = Router({ mergeParams: true });
@@ -38,48 +27,53 @@ function validarLink(body) {
   return { datos: { etiqueta, url, tipo } };
 }
 
-router.get('/', (req, res) => {
-  const links = db.prepare(`
-    SELECT * FROM cliente_links WHERE empresa = ? ORDER BY created_at DESC
-  `).all(req.params.empresa);
-  res.json(links);
+router.get('/', async (req, res) => {
+  const { rows } = await pool.query(
+    'SELECT * FROM cliente_links WHERE empresa = $1 ORDER BY created_at DESC',
+    [req.params.empresa]
+  );
+  res.json(rows);
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const { error, datos } = validarLink(req.body);
   if (error) return res.status(400).json({ error });
 
-  const info = db.prepare(`
-    INSERT INTO cliente_links (empresa, etiqueta, url, tipo) VALUES (?, ?, ?, ?)
-  `).run(req.params.empresa, datos.etiqueta, datos.url, datos.tipo);
+  const { rows } = await pool.query(
+    'INSERT INTO cliente_links (empresa, etiqueta, url, tipo) VALUES ($1, $2, $3, $4) RETURNING *',
+    [req.params.empresa, datos.etiqueta, datos.url, datos.tipo]
+  );
 
-  const link = db.prepare('SELECT * FROM cliente_links WHERE id = ?').get(info.lastInsertRowid);
   broadcast('links');
-  res.status(201).json(link);
+  res.status(201).json(rows[0]);
 });
 
-router.put('/:id', (req, res) => {
-  const existente = db.prepare('SELECT * FROM cliente_links WHERE id = ? AND empresa = ?')
-    .get(req.params.id, req.params.empresa);
-  if (!existente) return res.status(404).json({ error: 'Link no encontrado.' });
+router.put('/:id', async (req, res) => {
+  const existing = await pool.query(
+    'SELECT * FROM cliente_links WHERE id = $1 AND empresa = $2',
+    [req.params.id, req.params.empresa]
+  );
+  if (!existing.rows[0]) return res.status(404).json({ error: 'Link no encontrado.' });
 
+  const existente = existing.rows[0];
   const { error, datos } = validarLink({ ...existente, ...req.body });
   if (error) return res.status(400).json({ error });
 
-  db.prepare(`
-    UPDATE cliente_links SET etiqueta = ?, url = ?, tipo = ? WHERE id = ?
-  `).run(datos.etiqueta, datos.url, datos.tipo, existente.id);
+  const { rows } = await pool.query(
+    'UPDATE cliente_links SET etiqueta = $1, url = $2, tipo = $3 WHERE id = $4 RETURNING *',
+    [datos.etiqueta, datos.url, datos.tipo, existente.id]
+  );
 
-  const link = db.prepare('SELECT * FROM cliente_links WHERE id = ?').get(existente.id);
   broadcast('links');
-  res.json(link);
+  res.json(rows[0]);
 });
 
-router.delete('/:id', (req, res) => {
-  const info = db.prepare(`
-    DELETE FROM cliente_links WHERE id = ? AND empresa = ?
-  `).run(req.params.id, req.params.empresa);
-  if (info.changes === 0) return res.status(404).json({ error: 'Link no encontrado.' });
+router.delete('/:id', async (req, res) => {
+  const result = await pool.query(
+    'DELETE FROM cliente_links WHERE id = $1 AND empresa = $2',
+    [req.params.id, req.params.empresa]
+  );
+  if (result.rowCount === 0) return res.status(404).json({ error: 'Link no encontrado.' });
   broadcast('links');
   res.json({ ok: true });
 });
