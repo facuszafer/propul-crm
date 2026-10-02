@@ -125,6 +125,7 @@
 .card-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 6px;
   margin-top: 8px;
 }
 
@@ -142,6 +143,24 @@
 .btn-avanzar:hover {
   background: var(--blue-soft);
   border-color: var(--blue);
+}
+
+/* Archivar desde la card: mismo tamaño que avanzar, tono neutro
+   para que no compita con la acción principal. */
+.btn-archivar-card {
+  border: 1px solid var(--gray-200);
+  background: var(--gray-50);
+  color: var(--gray-600);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-archivar-card:hover {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 /* --- Tabla -------------------------------------------------------------------- */

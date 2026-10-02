@@ -6,7 +6,7 @@ import { useState } from 'react';
 import TareaCard from './TareaCard.jsx';
 import { ESTADOS, porUrgencia } from '../utils.js';
 
-export default function VistaKanban({ tareas, onAbrir, onAvanzar }) {
+export default function VistaKanban({ tareas, onAbrir, onAvanzar, onArchivar }) {
   const [estadoMobile, setEstadoMobile] = useState(ESTADOS[0]);
 
   return (
@@ -43,7 +43,7 @@ export default function VistaKanban({ tareas, onAbrir, onAvanzar }) {
               </div>
               <div className="kanban-cards">
                 {columna.map((t) => (
-                  <TareaCard key={t.id} tarea={t} onAbrir={onAbrir} onAvanzar={onAvanzar} />
+                  <TareaCard key={t.id} tarea={t} onAbrir={onAbrir} onAvanzar={onAvanzar} onArchivar={onArchivar} />
                 ))}
               </div>
             </div>

@@ -111,6 +111,17 @@ export default function App() {
     }
   }
 
+  // Archiva una tarea desde la card sin abrir el modal.
+  async function archivarTarea(tarea) {
+    try {
+      await api.archivarTarea(tarea.id);
+      await cargar();
+      notificar(`${tarea.empresa} archivada`);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   function abrirTarea(tarea) {
     setModal(tarea);
   }
@@ -196,7 +207,7 @@ export default function App() {
           <VistaDashboard onAbrir={abrirTarea} onVerTodas={() => setVista('tabla')} />
         )}
         {vista === 'kanban' && (
-          <VistaKanban tareas={filtradas} onAbrir={abrirTarea} onAvanzar={avanzarEstado} />
+          <VistaKanban tareas={filtradas} onAbrir={abrirTarea} onAvanzar={avanzarEstado} onArchivar={archivarTarea} />
         )}
         {vista === 'tabla' && filtradas.length > 0 && (
           <VistaTabla tareas={filtradas} onAbrir={abrirTarea} />

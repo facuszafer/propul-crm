@@ -2,7 +2,7 @@
 // detalle truncado, indicador de vencimiento y botón rápido de estado.
 import { estaVencida, fechaCorta } from '../utils.js';
 
-export default function TareaCard({ tarea, onAbrir, onAvanzar }) {
+export default function TareaCard({ tarea, onAbrir, onAvanzar, onArchivar }) {
   const vencida = estaVencida(tarea);
   // Texto del botón según a qué estado avanza.
   const textoAvance = {
@@ -30,8 +30,8 @@ export default function TareaCard({ tarea, onAbrir, onAvanzar }) {
 
       {tarea.detalle && <p className="card-detalle">{tarea.detalle}</p>}
 
-      {textoAvance && (
-        <div className="card-footer">
+      <div className="card-footer">
+        {textoAvance && (
           <button
             className="btn-avanzar"
             onClick={(e) => {
@@ -41,8 +41,18 @@ export default function TareaCard({ tarea, onAbrir, onAvanzar }) {
           >
             {textoAvance}
           </button>
-        </div>
-      )}
+        )}
+        <button
+          className="btn-archivar-card"
+          title="Archivar: la saca de las vistas activas sin borrarla"
+          onClick={(e) => {
+            e.stopPropagation();
+            onArchivar(tarea);
+          }}
+        >
+          Archivar
+        </button>
+      </div>
     </div>
   );
 }
