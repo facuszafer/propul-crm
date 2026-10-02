@@ -16,10 +16,11 @@ import VistaKanban from './components/VistaKanban.jsx';
 import VistaTabla from './components/VistaTabla.jsx';
 import VistaClientes from './components/VistaClientes.jsx';
 import VistaAgenda from './components/VistaAgenda.jsx';
+import VistaArchivadas from './components/VistaArchivadas.jsx';
 import TareaModal from './components/TareaModal.jsx';
 import ClienteDrawer from './components/ClienteDrawer.jsx';
 import Toast from './components/Toast.jsx';
-import { IconAgenda, IconClientes, IconDashboard, IconTabla, IconTablero } from './components/icons.jsx';
+import { IconAgenda, IconArchivado, IconClientes, IconDashboard, IconTabla, IconTablero } from './components/icons.jsx';
 
 const VISTAS = [
   ['kanban', 'Tablero', IconTablero],
@@ -27,6 +28,7 @@ const VISTAS = [
   ['clientes', 'Clientes', IconClientes],
   ['agenda', 'Agenda', IconAgenda],
   ['dashboard', 'Dashboard', IconDashboard],
+  ['archivadas', 'Archivado', IconArchivado],
 ];
 
 const SIGUIENTE_ESTADO = {
@@ -164,25 +166,29 @@ export default function App() {
           ))}
         </div>
 
-        <Filtros tareas={tareas} filtros={filtros} onChange={setFiltros} />
+        {vista !== 'archivadas' && (
+          <>
+            <Filtros tareas={tareas} filtros={filtros} onChange={setFiltros} />
 
-        <button
-          className="btn-secundario"
-          onClick={() => exportarCSV(tareas)}
-          title="Descarga todas las tareas en CSV (separador ; para Excel)"
-        >
-          ⬇ CSV
-        </button>
+            <button
+              className="btn-secundario"
+              onClick={() => exportarCSV(tareas)}
+              title="Descarga todas las tareas en CSV (separador ; para Excel)"
+            >
+              ⬇ CSV
+            </button>
 
-        <button className="btn-primario" onClick={() => setModal('nueva')}>
-          + Nueva tarea
-        </button>
+            <button className="btn-primario" onClick={() => setModal('nueva')}>
+              + Nueva tarea
+            </button>
+          </>
+        )}
       </div>
 
       <main className="main">
         {error && <p className="sin-resultados">⚠️ {error}</p>}
 
-        {!error && vista !== 'dashboard' && vista !== 'agenda' && filtradas.length === 0 && tareas.length > 0 && (
+        {!error && vista !== 'dashboard' && vista !== 'agenda' && vista !== 'archivadas' && filtradas.length === 0 && tareas.length > 0 && (
           <p className="sin-resultados">Ninguna tarea coincide con los filtros.</p>
         )}
 
@@ -200,6 +206,9 @@ export default function App() {
         )}
         {vista === 'agenda' && (
           <VistaAgenda tareas={tareas} onAbrir={abrirTarea} onActualizarFecha={actualizarFechaTarea} />
+        )}
+        {vista === 'archivadas' && (
+          <VistaArchivadas onCambio={cargar} onNotificar={notificar} />
         )}
       </main>
 

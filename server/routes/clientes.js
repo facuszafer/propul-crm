@@ -11,6 +11,7 @@ router.get('/', async (req, res) => {
       SUM(CASE WHEN estado != 'Completada' THEN 1 ELSE 0 END)::int        AS pendientes,
       SUM(CASE WHEN prioridad = 'P1' AND estado != 'Completada' THEN 1 ELSE 0 END)::int AS p1_pendientes
     FROM tareas
+    WHERE archivada = FALSE
     GROUP BY empresa
     ORDER BY p1_pendientes DESC, pendientes DESC, empresa ASC
   `);

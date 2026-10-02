@@ -52,7 +52,19 @@ router.get('/', async (req, res) => {
     SELECT t.*,
            (SELECT COUNT(*) FROM interacciones i WHERE i.tarea_id = t.id)::int AS interacciones_count
     FROM tareas t
+    WHERE t.archivada = FALSE
     ORDER BY t.created_at DESC
+  `);
+  res.json(rows);
+});
+
+router.get('/archivadas', async (req, res) => {
+  const { rows } = await pool.query(`
+    SELECT t.*,
+           (SELECT COUNT(*) FROM interacciones i WHERE i.tarea_id = t.id)::int AS interacciones_count
+    FROM tareas t
+    WHERE t.archivada = TRUE
+    ORDER BY t.archivada_at DESC NULLS LAST, t.updated_at DESC
   `);
   res.json(rows);
 });
@@ -98,6 +110,28 @@ router.delete('/:id', async (req, res) => {
   if (result.rowCount === 0) return res.status(404).json({ error: 'Tarea no encontrada.' });
   broadcast('tareas');
   res.json({ ok: true });
+});
+
+router.post('/:id/archivar', async (req, res) => {
+  const { rows } = await pool.query(
+    `UPDATE tareas SET archivada = TRUE, archivada_at = NOW(), updated_at = NOW()
+     WHERE id = $1 RETURNING *`,
+    [req.params.id]
+  );
+  if (!rows[0]) return res.status(404).json({ error: 'Tarea no encontrada.' });
+  broadcast('tareas');
+  res.json(rows[0]);
+});
+
+router.post('/:id/desarchivar', async (req, res) => {
+  const { rows } = await pool.query(
+    `UPDATE tareas SET archivada = FALSE, archivada_at = NULL, updated_at = NOW()
+     WHERE id = $1 RETURNING *`,
+    [req.params.id]
+  );
+  if (!rows[0]) return res.status(404).json({ error: 'Tarea no encontrada.' });
+  broadcast('tareas');
+  res.json(rows[0]);
 });
 
 router.get('/:id/interacciones', async (req, res) => {

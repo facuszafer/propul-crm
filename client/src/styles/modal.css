@@ -158,6 +158,22 @@
   background: var(--red-soft);
 }
 
+.btn-archivar {
+  background: #fff;
+  border: 1px solid var(--gray-300);
+  color: var(--gray-700);
+  border-radius: var(--radius);
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.btn-archivar:hover {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .confirmar-borrado {
   display: flex;
   align-items: center;

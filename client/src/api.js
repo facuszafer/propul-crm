@@ -19,9 +19,12 @@ async function request(url, options = {}) {
 export const api = {
   // Tareas
   getTareas: () => request('/api/tareas'),
+  getTareasArchivadas: () => request('/api/tareas/archivadas'),
   crearTarea: (datos) => request('/api/tareas', { method: 'POST', body: JSON.stringify(datos) }),
   editarTarea: (id, datos) => request(`/api/tareas/${id}`, { method: 'PUT', body: JSON.stringify(datos) }),
   borrarTarea: (id) => request(`/api/tareas/${id}`, { method: 'DELETE' }),
+  archivarTarea: (id) => request(`/api/tareas/${id}/archivar`, { method: 'POST' }),
+  desarchivarTarea: (id) => request(`/api/tareas/${id}/desarchivar`, { method: 'POST' }),
 
   // Interacciones de una tarea
   getInteracciones: (tareaId) => request(`/api/tareas/${tareaId}/interacciones`),

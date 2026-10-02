@@ -78,6 +78,10 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_interacciones_tarea ON interacciones(tarea_id);
     CREATE INDEX IF NOT EXISTS idx_cliente_archivos_empresa ON cliente_archivos(empresa);
     CREATE INDEX IF NOT EXISTS idx_cliente_links_empresa ON cliente_links(empresa);
+
+    ALTER TABLE tareas ADD COLUMN IF NOT EXISTS archivada BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE tareas ADD COLUMN IF NOT EXISTS archivada_at TIMESTAMPTZ;
+    CREATE INDEX IF NOT EXISTS idx_tareas_archivada ON tareas(archivada);
   `);
 }
 

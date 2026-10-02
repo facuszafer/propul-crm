@@ -15,6 +15,7 @@ router.get('/', async (req, res) => {
                          AND fecha_vencimiento::date < CURRENT_DATE
                          AND estado != 'Completada' THEN 1 ELSE 0 END)::int, 0)        AS vencidas
     FROM tareas
+    WHERE archivada = FALSE
   `);
   res.json(rows[0]);
 });

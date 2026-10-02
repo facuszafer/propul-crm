@@ -174,6 +174,16 @@ export function IconAgenda({ size = 17 }) {
   );
 }
 
+export function IconArchivado({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="4.5" rx="1" />
+      <path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10" />
+      <line x1="10" y1="12.5" x2="14" y2="12.5" />
+    </svg>
+  );
+}
+
 export function iconoPorTipoLink(tipo) {
   switch (tipo) {
     case 'whatsapp': return <IconWhatsApp />;

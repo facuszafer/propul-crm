@@ -82,6 +82,15 @@ export default function TareaModal({ tarea, tareas, onCerrar, onGuardado }) {
     }
   }
 
+  async function archivar() {
+    try {
+      await api.archivarTarea(tarea.id);
+      onGuardado('Tarea archivada');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function agregarInteraccion() {
     try {
       await api.crearInteraccion(tarea.id, nuevaInteraccion);
@@ -199,9 +208,19 @@ export default function TareaModal({ tarea, tareas, onCerrar, onGuardado }) {
 
           <div className="modal-acciones">
             {editando && !confirmandoBorrado && (
-              <button type="button" className="btn-borrar" onClick={() => setConfirmandoBorrado(true)}>
-                Eliminar
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-archivar"
+                  onClick={archivar}
+                  title="Guardarla en Archivado sin perder el historial"
+                >
+                  Archivar
+                </button>
+                <button type="button" className="btn-borrar" onClick={() => setConfirmandoBorrado(true)}>
+                  Eliminar
+                </button>
+              </>
             )}
             {editando && confirmandoBorrado && (
               <span className="confirmar-borrado">
