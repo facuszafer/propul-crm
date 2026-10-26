@@ -6,9 +6,12 @@ pg.types.setTypeParser(1184, v => v); // timestamptz
 
 const { Pool } = pg;
 
+// Supabase exige SSL; una base local de desarrollo (localhost) no lo usa.
+const esLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL ?? '');
+
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: esLocal ? false : { rejectUnauthorized: false },
 });
 
 export async function initDb() {
@@ -73,6 +76,28 @@ export async function initDb() {
       created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    -- Etapa del pipeline de cada cliente. Un cliente está en una sola
+    -- etapa a la vez; "subetapa" solo aplica a Presentadas (presupuesto/campaña).
+    CREATE TABLE IF NOT EXISTS clientes (
+      id          SERIAL PRIMARY KEY,
+      empresa     TEXT NOT NULL UNIQUE,
+      etapa       TEXT NOT NULL DEFAULT 'contactar',
+      subetapa    TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    -- Checklist libre por cliente: "cosas que hay que tener" (OC, artes, etc.).
+    CREATE TABLE IF NOT EXISTS cliente_checklist (
+      id          SERIAL PRIMARY KEY,
+      empresa     TEXT NOT NULL,
+      texto       TEXT NOT NULL,
+      hecho       BOOLEAN NOT NULL DEFAULT FALSE,
+      orden       INTEGER NOT NULL DEFAULT 0,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_cliente_checklist_empresa ON cliente_checklist(empresa);
     CREATE INDEX IF NOT EXISTS idx_tareas_empresa ON tareas(empresa);
     CREATE INDEX IF NOT EXISTS idx_tareas_estado  ON tareas(estado);
     CREATE INDEX IF NOT EXISTS idx_interacciones_tarea ON interacciones(tarea_id);

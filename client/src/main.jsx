@@ -10,6 +10,7 @@ import './styles/modal.css';
 import './styles/drawer.css';
 import './styles/adjuntos.css';
 import './styles/agenda.css';
+import './styles/pipeline.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -33,8 +33,25 @@ export const api = {
 
   // Agregados
   getStats: () => request('/api/stats'),
-  getClientes: () => request('/api/clientes'),
   getDashboard: () => request('/api/dashboard'),
+
+  // Pipeline: clientes con su etapa
+  getClientes: () => request('/api/clientes'),
+  crearCliente: (datos) => request('/api/clientes', { method: 'POST', body: JSON.stringify(datos) }),
+  moverCliente: (empresa, etapa, subetapa) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ etapa, subetapa }),
+    }),
+
+  // Checklist de un cliente
+  getChecklist: (empresa) => request(`/api/clientes/${encodeURIComponent(empresa)}/checklist`),
+  crearItemChecklist: (empresa, texto) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/checklist`, { method: 'POST', body: JSON.stringify({ texto }) }),
+  editarItemChecklist: (empresa, id, datos) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/checklist/${id}`, { method: 'PUT', body: JSON.stringify(datos) }),
+  borrarItemChecklist: (empresa, id) =>
+    request(`/api/clientes/${encodeURIComponent(empresa)}/checklist/${id}`, { method: 'DELETE' }),
 
   // Config pública (ej: APP_URL para armar links absolutos)
   getConfig: () => request('/api/config'),

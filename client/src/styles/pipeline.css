@@ -1,0 +1,586 @@
+/* ---------------------------------------------------------------------------
+   pipeline.css — Vista Pipeline (clientes por etapa) y piezas nuevas del
+   drawer: selector de etapa y checklist "Para tener".
+--------------------------------------------------------------------------- */
+
+/* --- Tablero de etapas ------------------------------------------------------ */
+
+.pipe-selector-mobile {
+  display: none;
+}
+
+.pipe {
+  display: grid;
+  /* 5 etapas del embudo + Networking, separado por un aire extra */
+  grid-template-columns: repeat(5, minmax(196px, 1fr)) minmax(196px, 1fr);
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+}
+
+.pipe-col {
+  background: var(--gray-100);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 10px;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+/* Networking corre en paralelo al embudo: columna abierta, sin fondo. */
+.pipe-col--networking {
+  margin-left: 12px;
+  background: transparent;
+  border: 1px dashed var(--gray-300);
+}
+
+.pipe-col-header {
+  padding: 2px 4px 10px;
+}
+
+.pipe-col-header h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gray-900);
+}
+
+.pipe-col-header p {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-top: 1px;
+}
+
+.pipe-col-contador {
+  background: var(--gray-200);
+  color: var(--gray-600);
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipe-col--activas .pipe-col-contador {
+  background: var(--green-soft);
+  color: #047857;
+}
+
+/* Presentadas: dos grupos apilados, cada uno es su propia zona de drop. */
+.pipe-grupo + .pipe-grupo {
+  margin-top: 14px;
+}
+
+.pipe-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--gray-500);
+  padding: 0 4px 6px;
+}
+
+.pipe-grupo-titulo span {
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-400);
+}
+
+.pipe-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Mientras se arrastra, toda zona tiene altura suficiente para soltar. */
+.pipe--arrastrando .pipe-lista {
+  min-height: 56px;
+}
+
+.pipe-col[data-sobre='si'],
+.pipe-grupo[data-sobre='si'] {
+  background: var(--blue-soft-drop);
+  border-color: var(--blue);
+  border-style: dashed;
+}
+
+.pipe-grupo {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+  transition: background 0.12s;
+}
+
+.pipe-vacio {
+  font-size: 12.5px;
+  color: var(--gray-400);
+  padding: 6px 4px;
+}
+
+/* --- Tarjeta de cliente ----------------------------------------------------- */
+
+.pipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  color: inherit;
+  font: inherit;
+  transition: box-shadow 0.15s, transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s;
+}
+
+.pipe-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.pipe-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.pipe-card:active {
+  cursor: grabbing;
+}
+
+.pipe-card--levantada {
+  opacity: 0.4;
+  transform: scale(0.98);
+}
+
+.pipe-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pipe-card-empresa {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--gray-900);
+  overflow-wrap: anywhere;
+}
+
+.pipe-card-paso {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--gray-600);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pipe-card-paso--vacio {
+  color: var(--gray-400);
+}
+
+.pipe-card-pie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pipe-card-fecha {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gray-500);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pipe-card-fecha--vencida {
+  color: #DC2626;
+}
+
+.pipe-card-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.pipe-card-barra {
+  flex: 1;
+  max-width: 96px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--gray-200);
+  overflow: hidden;
+}
+
+.pipe-card-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pipe-card-check--completo .pipe-card-barra span {
+  background: var(--green);
+}
+
+.pipe-card-check-texto {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gray-500);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Alta de cliente en columna -------------------------------------------- */
+
+.pipe-agregar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--gray-500);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+/* Aparece al pasar por la columna (o con teclado) para no sumar ruido. */
+.pipe-col:hover .pipe-agregar,
+.pipe-agregar:focus-visible {
+  opacity: 1;
+}
+
+.pipe-agregar:hover {
+  color: var(--blue);
+}
+
+.pipe-agregar:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+@media (hover: none) {
+  .pipe-agregar {
+    opacity: 1;
+  }
+}
+
+.pipe-alta input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13px;
+}
+
+.pipe-alta input:focus {
+  outline: 2px solid var(--blue-soft-drop);
+}
+
+.pipe-alta-error {
+  font-size: 12px;
+  color: #DC2626;
+  margin-top: 4px;
+}
+
+/* --- Modo de Tareas (Tablero / Tabla) ---------------------------------------- */
+
+.toggle-modos button {
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.toggle-modos button.activa {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: var(--shadow-card);
+}
+
+/* --- Drawer: etapa del cliente ------------------------------------------------ */
+
+.drawer-etapa {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.drawer-etapa label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+.drawer-etapa select {
+  padding: 6px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--gray-900);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.drawer-etapa select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+/* --- Drawer: checklist "Para tener" ---------------------------------------- */
+
+.check-resumen {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.check-resumen--completo {
+  color: #047857;
+}
+
+.check-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+}
+
+.check-lista li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border-radius: var(--radius-sm);
+}
+
+.check-lista label {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--gray-800);
+  line-height: 1.4;
+}
+
+.check-lista input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.check-lista li.hecho label span {
+  color: var(--gray-400);
+  text-decoration: line-through;
+  text-decoration-color: var(--gray-300);
+}
+
+.check-borrar {
+  border: none;
+  background: transparent;
+  color: var(--gray-400);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.check-lista li:hover .check-borrar,
+.check-borrar:focus-visible {
+  opacity: 1;
+}
+
+.check-borrar:hover {
+  color: var(--red);
+}
+
+@media (hover: none) {
+  .check-borrar {
+    opacity: 1;
+  }
+}
+
+.check-nuevo input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+}
+
+.check-nuevo input:focus {
+  border-style: solid;
+  border-color: var(--blue);
+  background: #fff;
+  outline: none;
+}
+
+/* --- Responsive ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .pipe-selector-mobile {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 -16px 12px;
+    padding: 0 16px 2px;
+    scrollbar-width: none;
+  }
+
+  .pipe-selector-mobile::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pipe-selector-mobile button {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--gray-200);
+    background: #fff;
+    padding: 7px 12px;
+    border-radius: 99px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--gray-600);
+  }
+
+  .pipe-selector-mobile button.activa {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+
+  .pipe-selector-contador {
+    font-size: 11.5px;
+    color: var(--gray-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pipe-selector-mobile button.activa .pipe-selector-contador {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .pipe {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .pipe-col {
+    display: none;
+  }
+
+  .pipe-col.pipe-col-activa-mobile {
+    display: block;
+  }
+
+  .pipe-col--networking {
+    margin-left: 0;
+  }
+}
+
+/* --- Drawer: archivos y links (mismo acordeón que tenía la vista Clientes) -- */
+
+.drawer-adjuntos .cliente-adjuntos {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* --- Mobile: la navbar inferior ya cambia de vista; el toolbar se compacta -- */
+
+@media (max-width: 767px) {
+  .toolbar > .toggle-vistas:not(.toggle-modos) {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 8px;
+  }
+
+  .toolbar .filtros {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .toolbar .filtros input[type='search'] {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .toolbar .filtros select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toolbar .btn-primario {
+    margin-left: auto;
+  }
+
+  .toolbar--pipeline .filtros {
+    flex-basis: 0;
+    order: 0;
+  }
+
+  /* Exportar CSV es tarea de escritorio */
+  .toolbar > .btn-secundario {
+    display: none;
+  }
+
+  .stats {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .stat {
+    min-width: 0;
+    padding: 6px 4px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 0.3px;
+  }
+}

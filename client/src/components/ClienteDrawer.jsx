@@ -1,21 +1,23 @@
 // ---------------------------------------------------------------------------
 // ClienteDrawer.jsx — Panel lateral de detalle de un cliente (empresa).
 //
-// Se abre desde la vista Clientes al hacer click en una tarjeta. Muestra
-// todas las tareas de la empresa (no solo las que pasan los filtros
-// activos) y el historial combinado de interacciones de todas ellas,
-// más nueva primero. Cada tarea abre el modal de edición normal; el botón
-// "Nueva interacción" permite registrar una interacción sin entrar a una
-// tarea puntual, pidiendo a cuál asociarla.
+// Se abre desde el Pipeline al hacer click en una tarjeta. Arriba, la etapa
+// del cliente (se puede cambiar acá: es la forma de moverlo en mobile).
+// Después: checklist "Para tener", tareas, archivos/links y el historial
+// combinado de interacciones de todas sus tareas, más nueva primero.
+// Cada tarea abre el modal de edición normal; el botón "Nueva interacción"
+// permite registrar una interacción sin entrar a una tarea puntual.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
-import { claseEstado, estaVencida, fechaCorta, haceTiempo, porUrgencia } from '../utils.js';
+import { ETAPAS, SUBETAPAS, claseEstado, estaVencida, fechaCorta, haceTiempo, porUrgencia } from '../utils.js';
+import ClienteChecklist from './ClienteChecklist.jsx';
+import ClienteAdjuntos from './ClienteAdjuntos.jsx';
 
 const TIPOS_INTERACCION = ['Llamada', 'Mail', 'Reunión', 'WhatsApp', 'Nota'];
 
-export default function ClienteDrawer({ empresa, tareas, onCerrar, onAbrirTarea }) {
+export default function ClienteDrawer({ empresa, cliente, tareas, onCerrar, onAbrirTarea, onMover, onNuevaTarea }) {
   const tareasCliente = useMemo(
     () => tareas.filter((t) => t.empresa === empresa).sort(porUrgencia),
     [tareas, empresa]
@@ -94,13 +96,44 @@ export default function ClienteDrawer({ empresa, tareas, onCerrar, onAbrirTarea 
             {tareasCliente.length} tarea{tareasCliente.length === 1 ? '' : 's'} · {pendientes} pendiente
             {pendientes === 1 ? '' : 's'} · {completadas} completada{completadas === 1 ? '' : 's'}
           </p>
+          {cliente && (
+            <div className="drawer-etapa">
+              <label>
+                <span>Etapa</span>
+                <select
+                  value={cliente.etapa}
+                  onChange={(e) => onMover(empresa, e.target.value, null)}
+                >
+                  {ETAPAS.map((et) => <option key={et.id} value={et.id}>{et.nombre}</option>)}
+                </select>
+              </label>
+              {cliente.etapa === 'presentadas' && (
+                <label>
+                  <span>Tipo</span>
+                  <select
+                    value={cliente.subetapa ?? 'presupuesto'}
+                    onChange={(e) => onMover(empresa, 'presentadas', e.target.value)}
+                  >
+                    {SUBETAPAS.map((s) => <option key={s.id} value={s.id}>{s.nombre.replace(/s$/, '')}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="drawer-body">
           {error && <p className="modal-error">⚠️ {error}</p>}
 
+          <ClienteChecklist empresa={empresa} />
+
           <section className="drawer-seccion">
-            <h3>Tareas</h3>
+            <div className="drawer-seccion-header">
+              <h3>Tareas</h3>
+              <button type="button" className="btn-secundario btn-nueva-interaccion" onClick={() => onNuevaTarea(empresa)}>
+                + Nueva tarea
+              </button>
+            </div>
             {tareasCliente.length === 0 ? (
               <p className="interacciones-vacio">Este cliente no tiene tareas.</p>
             ) : (
@@ -122,6 +155,10 @@ export default function ClienteDrawer({ empresa, tareas, onCerrar, onAbrirTarea 
                 ))}
               </div>
             )}
+          </section>
+
+          <section className="drawer-seccion drawer-adjuntos">
+            <ClienteAdjuntos empresa={empresa} />
           </section>
 
           <section className="drawer-seccion">

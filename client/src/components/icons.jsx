@@ -193,3 +193,25 @@ export function iconoPorTipoLink(tipo) {
     default: return <IconLink />;
   }
 }
+
+export function IconPipeline({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <rect x="3" y="4" width="4.5" height="16" rx="1.2" />
+      <rect x="9.75" y="4" width="4.5" height="11" rx="1.2" />
+      <rect x="16.5" y="4" width="4.5" height="6" rx="1.2" />
+    </svg>
+  );
+}
+
+export function IconTareas({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 6.5l1.8 1.8L9 5" />
+      <path d="M4 13.5l1.8 1.8L9 12" />
+      <line x1="12.5" y1="7" x2="20" y2="7" />
+      <line x1="12.5" y1="14" x2="20" y2="14" />
+      <line x1="4.5" y1="20" x2="20" y2="20" />
+    </svg>
+  );
+}

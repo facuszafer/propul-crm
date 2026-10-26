@@ -7,6 +7,24 @@ const RANGO_PRIORIDAD = { P1: 0, P2: 1, P3: 2 };
 
 export const ESTADOS = ['No iniciada', 'En curso', 'Completada'];
 
+// Etapas del pipeline, en el orden en que avanza un negocio. Networking va
+// aparte: es un seguimiento en paralelo, no un paso del embudo.
+export const ETAPAS = [
+  { id: 'prospeccion', nombre: 'Prospección', ayuda: 'Base de datos a generar' },
+  { id: 'contactar', nombre: 'Contactar', ayuda: 'Contactar o recontactar' },
+  { id: 'por_enviar', nombre: 'Por enviar', ayuda: 'Presupuestos y propuestas a mandar' },
+  { id: 'presentadas', nombre: 'Presentadas', ayuda: 'Esperando respuesta' },
+  { id: 'activas', nombre: 'Activas', ayuda: 'Campañas en curso' },
+  { id: 'networking', nombre: 'Networking', ayuda: 'Relaciones a sostener' },
+];
+
+export const SUBETAPAS = [
+  { id: 'presupuesto', nombre: 'Presupuestos' },
+  { id: 'campana', nombre: 'Campañas' },
+];
+
+export const nombreEtapa = (id) => ETAPAS.find((e) => e.id === id)?.nombre ?? id;
+
 // ¿La tarea está vencida? (tiene fecha de vencimiento pasada y no está completada)
 export function estaVencida(tarea) {
   if (!tarea.fecha_vencimiento || tarea.estado === 'Completada') return false;
